@@ -210,6 +210,35 @@ describe('playing', () => {
     guest.say({ t: 'input', dx: 1, dy: 0, aim: 1.5, fire: 0 })
     expect(sim.players.get(id).input).toMatchObject({ dx: 1, aim: 1.5 })
   })
+
+  it('lets the host pick the number of mafia, but only with enough villagers (more than 3 to 1)', async () => {
+    const host = client(fresh())
+    host.say({ t: 'create', name: 'P0' })
+    const code = host.last('joined').code
+    expect(host.last('room')).toMatchObject({ settings: { mafia: 1 }, limits: { maxMafia: 2 } })
+    host.say({ t: 'settings', mafia: 2 })
+    expect(host.last('room').settings.mafia).toBe(2)
+    host.say({ t: 'settings', mafia: 3 }) // over the cap: ignored
+    expect(host.last('room').settings.mafia).toBe(2)
+    const others = Array.from({ length: 7 }, (_, i) => {
+      const c = client(hub)
+      c.say({ t: 'join', code, name: `P${i + 1}` })
+      return c
+    })
+    host.say({ t: 'start' }) // 8 players: 2 mafia would leave only 6 villagers
+    expect(host.last('error').message).toMatch(/at least 9 players/)
+    expect(host.last('start')).toBeUndefined()
+    const ninth = client(hub)
+    ninth.say({ t: 'join', code, name: 'P8' })
+    host.say({ t: 'start' })
+    const start = host.last('start')
+    expect(start.mafiaIds).toHaveLength(2)
+    expect(new Set(start.mafiaIds).size).toBe(2)
+    expect(start.mafiaId).toBe(start.mafiaIds[0])
+    expect(others[0].last('start').mafiaIds).toEqual(start.mafiaIds)
+    await wait(80)
+    expect(host.last('state').total).toBe(7)
+  })
 })
 
 describe('undercover rooms', () => {

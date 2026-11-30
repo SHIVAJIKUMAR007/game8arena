@@ -8,12 +8,12 @@
 //                      tambola:    tb {a: 'mark', n, ticket} | {a: 'claim'}  (cut a called number on one ticket, or claim the current prize)
 //                      lobby (host, after a game) may carry {keep: true} to keep the Bingo boards
 //   server -> client   joined {code, id, game} | room {code, game, hostId, players, settings, phase, ...} | error {message}
-//                      hideseek:   start {...} | state {...} | over {winner, mafiaId}
+//                      hideseek:   start {...} | state {...} | over {winner, mafiaId, mafiaIds}
 //                      undercover: ustate {...}  (a private view for each player)
 //                      tictactoe:  tstate {...}  (the board, from each player's side)
 //                      bingo:      bstate {...}  (every board and the announced numbers)
 //                      tambola:    tmstate {...} (your own tickets and marks, who is in or out, the prizes)
-import { MAX_PLAYERS as HIDE_MAX, createSim } from './hideSeekSim.js'
+import { MAX_MAFIA, MAX_PLAYERS as HIDE_MAX, createSim, maxMafia } from './hideSeekSim.js'
 import { MAPS, MAP_IDS, getMap } from './maps.js'
 import {
   CLUE_SECONDS, END_RULES, MAX_PLAYERS as UNDERCOVER_MAX, MIN_PLAYERS as UNDERCOVER_MIN, createUndercover, defaultSettings, validateSettings,
@@ -69,7 +69,10 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
       t: 'room', code: room.code, game: room.type, hostId: room.hostId, phase: room.phase, settings: room.settings,
       players: [...room.players.values()].map(p => (room.type === 'bingo' ? { id: p.id, name: p.name, ready: room.boards.has(p.id) } : { id: p.id, name: p.name })),
     }
-    if (room.type === 'hideseek') msg.maps = MAPS.map(m => ({ id: m.id, name: m.name }))
+    if (room.type === 'hideseek') {
+      msg.maps = MAPS.map(m => ({ id: m.id, name: m.name }))
+      msg.limits = { maxMafia: MAX_MAFIA }
+    }
     else if (room.type === 'tictactoe') msg.limits = { bestOf: BEST_OF, first: FIRST_MOVES }
     else if (room.type === 'bingo') msg.limits = { turnSeconds: TURN_SECONDS }
     else if (room.type === 'tambola') msg.limits = { callSeconds: CALL_SECONDS, markSeconds: MARK_SECONDS, tickets: TICKET_COUNTS }
@@ -94,22 +97,28 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
     if (sim.phase === 'over') {
       stopGame(room)
       room.phase = 'over'
-      for (const p of room.players.values()) send(p, { t: 'over', winner: sim.winner, mafiaId: sim.mafiaId, survivors: sim.aliveVillagers() })
+      for (const p of room.players.values()) send(p, { t: 'over', winner: sim.winner, mafiaId: sim.mafiaId, mafiaIds: sim.mafiaIds, survivors: sim.aliveVillagers() })
       broadcastRoom(room)
     }
   }
 
-  function startHide(room) {
+  function startHide(room, host) {
     const list = [...room.players.values()]
-    const mafia = list[Math.floor(random() * list.length)]
+    const count = room.settings.mafia ?? 1
+    if (count > maxMafia(list.length)) {
+      return error(host, `${count} mafia need at least ${4 * count + 1} players. Villagers must outnumber the mafia more than 3 to 1.`)
+    }
+    const pool = list.slice()
+    const mafiaIds = []
+    while (mafiaIds.length < count) mafiaIds.push(pool.splice(Math.floor(random() * pool.length), 1)[0].id)
     const map = room.settings.map === 'random' ? MAPS[Math.floor(random() * MAPS.length)] : getMap(room.settings.map)
     room.sim = createSim({
-      players: list.map(p => ({ id: p.id, name: p.name })), mafiaId: mafia.id, duration: room.settings.duration, hide: hideSeconds, map, random,
+      players: list.map(p => ({ id: p.id, name: p.name })), mafiaIds, duration: room.settings.duration, hide: hideSeconds, map, random,
     })
     room.phase = 'game'
     for (const p of list) {
       send(p, {
-        t: 'start', you: p.id, mafiaId: mafia.id, map: map.id, mapName: map.name, world: map.world, walls: map.walls, duration: room.settings.duration,
+        t: 'start', you: p.id, mafiaId: mafiaIds[0], mafiaIds, map: map.id, mapName: map.name, world: map.world, walls: map.walls, duration: room.settings.duration,
         hide: hideSeconds, players: list.map(q => ({ id: q.id, name: q.name })),
       })
     }
@@ -250,7 +259,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
     }
     if (room.hostId === player.id) room.hostId = room.players.keys().next().value
     if (room.type === 'hideseek' && room.phase === 'game' && room.players.size < 2) {
-      room.sim.finish(room.sim.players.get(room.sim.mafiaId).alive ? 'mafia' : 'villagers')
+      room.sim.finish(room.sim.aliveMafia() > 0 ? 'mafia' : 'villagers')
     }
     room.boards.delete(player.id)
     if (room.type === 'bingo' && room.phase === 'game') {
@@ -294,6 +303,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
     } else if (room.type === 'hideseek') {
       if (DURATIONS.includes(msg.duration)) s.duration = msg.duration
       if (msg.map === 'random' || MAP_IDS.includes(msg.map)) s.map = msg.map
+      s.mafia = int(msg.mafia, 1, MAX_MAFIA) ?? s.mafia
     } else {
       s.undercover = int(msg.undercover, 0, UNDERCOVER_MAX) ?? s.undercover
       s.mrwhite = int(msg.mrwhite, 0, UNDERCOVER_MAX) ?? s.mrwhite
@@ -318,7 +328,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
         const code = newCode()
         if (!code) return error(player, 'Could not make a room code.')
         player.name = cleanName(msg.name, `Player ${player.id}`)
-        const settings = type === 'hideseek' ? { duration: 180, map: 'random' } : type === 'tictactoe' ? tttSettings() : type === 'bingo' ? bingoSettings() : type === 'tambola' ? tambolaSettings() : defaultSettings()
+        const settings = type === 'hideseek' ? { duration: 180, map: 'random', mafia: 1 } : type === 'tictactoe' ? tttSettings() : type === 'bingo' ? bingoSettings() : type === 'tambola' ? tambolaSettings() : defaultSettings()
         const created = { code, type, hostId: player.id, players: new Map(), settings, phase: 'lobby', sim: null, ug: null, tt: null, bg: null, tm: null, boards: new Map(), timer: null, lastTick: 0 }
         rooms.set(code, created)
         enter(player, created)
@@ -353,7 +363,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
         else if (room.type === 'tambola') startTambola(room)
         else if (room.type === 'undercover') startUndercover(room, player)
         else if (room.type === 'tictactoe') startTicTacToe(room)
-        else startHide(room)
+        else startHide(room, player)
         break
       case 'input':
         if (room?.type === 'hideseek' && room.phase === 'game') room.sim.setInput(player.id, msg)

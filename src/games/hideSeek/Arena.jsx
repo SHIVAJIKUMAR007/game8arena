@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { unlockAudio } from './audio'
+import { visibilityPolygon } from './vision'
 
 const COLORS = ['#4dabf7', '#51cf66', '#ffd43b', '#ff922b', '#cc5de8', '#22b8cf', '#f783ac', '#94d82d']
 const VIEW = 620 // world units shown across the shorter side of the screen
@@ -23,6 +24,7 @@ export default function Arena({ game, snapRef, shotsRef, send }) {
     const color = {}
     game.players.forEach((p, i) => { color[p.id] = COLORS[i % COLORS.length] })
     const names = Object.fromEntries(game.players.map(p => [p.id, p.name]))
+    const mafiaSet = new Set(game.mafiaIds ?? [game.mafiaId])
     const { world, walls } = game
     const shown = new Map()
     const keys = new Set()
@@ -64,7 +66,7 @@ export default function Arena({ game, snapRef, shotsRef, send }) {
     }
 
     const person = (x, y, id, { alive = true, me = false, aimAt = 0 } = {}) => {
-      const mafia = id === game.mafiaId
+      const mafia = mafiaSet.has(id)
       ctx.save()
       ctx.translate(x, y)
       ctx.fillStyle = 'rgba(0,0,0,.28)'
@@ -184,23 +186,66 @@ export default function Arena({ game, snapRef, shotsRef, send }) {
         ctx.stroke()
       }
 
-      // fog of war: everything outside the circle you can see is dark
+      // fog of war: everything outside what you can see is dark. Villagers see a circle; the mafia see a cone along
+      // their aim, and walls cast shadows they cannot see into.
       if (snap.me.alive && fctx) {
-        const r = (snap.me.blind ? 46 : snap.me.vision) * scale * dpr
-        const cx = meScreen.x * dpr
-        const cy = meScreen.y * dpr
+        fctx.setTransform(1, 0, 0, 1, 0, 0)
         fctx.globalCompositeOperation = 'source-over'
         fctx.clearRect(0, 0, fog.width, fog.height)
         fctx.fillStyle = 'rgba(3,9,14,.88)'
         fctx.fillRect(0, 0, fog.width, fog.height)
         fctx.globalCompositeOperation = 'destination-out'
-        const g = fctx.createRadialGradient(cx, cy, r * 0.5, cx, cy, r)
-        g.addColorStop(0, 'rgba(0,0,0,1)')
-        g.addColorStop(1, 'rgba(0,0,0,0)')
-        fctx.fillStyle = g
-        fctx.fillRect(0, 0, fog.width, fog.height)
+        if (snap.me.cone && !snap.me.blind) {
+          const r = snap.me.vision
+          fctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (w / 2 - camX * scale), dpr * (h / 2 - camY * scale))
+          const g = fctx.createRadialGradient(me.x, me.y, r * 0.5, me.x, me.y, r)
+          g.addColorStop(0, 'rgba(0,0,0,1)')
+          g.addColorStop(1, 'rgba(0,0,0,0)')
+          fctx.fillStyle = g
+          const poly = visibilityPolygon(walls, me.x, me.y, { range: r, aim, cone: snap.me.cone })
+          fctx.beginPath()
+          fctx.moveTo(poly[0].x, poly[0].y)
+          for (let i = 1; i < poly.length; i++) fctx.lineTo(poly[i].x, poly[i].y)
+          fctx.closePath()
+          fctx.fill()
+          fctx.fillStyle = 'rgba(0,0,0,1)' // just enough light to see yourself
+          fctx.beginPath()
+          fctx.arc(me.x, me.y, RADIUS + 8, 0, Math.PI * 2)
+          fctx.fill()
+        } else {
+          const r = (snap.me.blind ? 46 : snap.me.vision) * scale * dpr
+          const cx = meScreen.x * dpr
+          const cy = meScreen.y * dpr
+          const g = fctx.createRadialGradient(cx, cy, r * 0.5, cx, cy, r)
+          g.addColorStop(0, 'rgba(0,0,0,1)')
+          g.addColorStop(1, 'rgba(0,0,0,0)')
+          fctx.fillStyle = g
+          fctx.fillRect(0, 0, fog.width, fog.height)
+        }
         ctx.setTransform(1, 0, 0, 1, 0, 0)
         ctx.drawImage(fog, 0, 0)
+      }
+
+      // a tip for the mafia: an arrow round them pointing the way a villager was when the tip came in
+      const tipAngle = snap.tip && typeof snap.tip.angle === 'number' ? snap.tip.angle : null
+      if (tipAngle !== null && snap.me.alive) {
+        const pulse = 0.65 + 0.35 * Math.sin(now / 120)
+        ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (w / 2 - camX * scale), dpr * (h / 2 - camY * scale))
+        ctx.save()
+        ctx.translate(me.x, me.y)
+        ctx.rotate(tipAngle)
+        ctx.fillStyle = `rgba(255,77,77,${pulse})`
+        ctx.strokeStyle = 'rgba(40,0,0,.8)'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.moveTo(78, 0)
+        ctx.lineTo(54, -14)
+        ctx.lineTo(58, 0)
+        ctx.lineTo(54, 14)
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+        ctx.restore()
       }
 
       // minimap: the whole arena in the corner, so a big map is easy to find your way around
@@ -216,9 +261,20 @@ export default function Arena({ game, snapRef, shotsRef, send }) {
       ctx.strokeStyle = 'rgba(255,255,255,.55)'
       ctx.lineWidth = 1
       ctx.strokeRect(mx + (camX - Math.min(vw, world.w) / 2) * k, my + (camY - Math.min(vh, world.h) / 2) * k, Math.min(vw, world.w) * k, Math.min(vh, world.h) * k)
-      for (const o of snap.others) {
-        ctx.fillStyle = o.id === game.mafiaId ? '#ff4d4d' : color[o.id] || '#fff'
-        ctx.fillRect(mx + o.x * k - 2, my + o.y * k - 2, 4, 4)
+      // only you are marked on the minimap: other players would give hiding places away
+      if (tipAngle !== null && snap.me.alive) {
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(mx, my, mw, world.h * k)
+        ctx.clip()
+        ctx.strokeStyle = 'rgba(255,77,77,.9)'
+        ctx.lineWidth = 2
+        ctx.setLineDash([4, 3])
+        ctx.beginPath()
+        ctx.moveTo(mx + me.x * k, my + me.y * k)
+        ctx.lineTo(mx + (me.x + Math.cos(tipAngle) * 3000) * k, my + (me.y + Math.sin(tipAngle) * 3000) * k)
+        ctx.stroke()
+        ctx.restore()
       }
       ctx.fillStyle = '#fff'
       ctx.beginPath()

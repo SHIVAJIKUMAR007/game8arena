@@ -142,4 +142,57 @@ describe('Mafia Hunt screens', () => {
     expect(socket().sent.filter(m => m.t === 'input').pop().fire).toBe(1)
     vi.useRealTimers()
   })
+  it('lets the host pick the number of mafia and blocks a start without enough villagers', () => {
+    render(<HideSeekGame />)
+    act(() => socket().open())
+    const players = Array.from({ length: 8 }, (_, i) => ({ id: String(i + 1), name: `P${i + 1}` }))
+    act(() => {
+      socket().say({ t: 'joined', code: 'ABCD', id: '1' })
+      socket().say({ t: 'room', code: 'ABCD', hostId: '1', phase: 'lobby', settings: { duration: 180, map: 'random', mafia: 1 }, limits: { maxMafia: 2 }, players })
+    })
+    const select = screen.getByLabelText('Mafia')
+    expect(select.querySelector('option[value="2"]').disabled).toBe(true)
+    fireEvent.change(select, { target: { value: '2' } })
+    expect(socket().sent).toContainEqual({ t: 'settings', mafia: 2 })
+    act(() => socket().say({ t: 'room', code: 'ABCD', hostId: '1', phase: 'lobby', settings: { duration: 180, map: 'random', mafia: 2 }, limits: { maxMafia: 2 }, players }))
+    expect(screen.getByRole('button', { name: 'Start game' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByText(/2 mafia need at least 9 players/)).toBeTruthy()
+    act(() => socket().say({ t: 'room', code: 'ABCD', hostId: '1', phase: 'lobby', settings: { duration: 180, map: 'random', mafia: 2 }, limits: { maxMafia: 2 }, players: [...players, { id: '9', name: 'P9' }] }))
+    expect(screen.getByRole('button', { name: 'Start game' }).hasAttribute('disabled')).toBe(false)
+  })
+
+  it('names every mafia and shows the tip alarm to the villager who was given away', () => {
+    render(<HideSeekGame />)
+    act(() => socket().open())
+    const players = [{ id: '1', name: 'Ann' }, { id: '2', name: 'Bob' }, { id: '3', name: 'Cy' }]
+    const state = extra => ({ t: 'state', phase: 'play', left: 50, me: { x: 60, y: 60, alive: true, role: 'villager', cooldown: 0, vision: 280, blind: false }, others: [], shots: [], alive: 1, total: 1, tip: null, nextTip: 12, ...extra })
+    act(() => {
+      socket().say({ t: 'joined', code: 'ABCD', id: '1' })
+      socket().say({ t: 'room', code: 'ABCD', hostId: '1', phase: 'game', settings: { duration: 60 }, players })
+      socket().say({ t: 'start', you: '1', mafiaId: '2', mafiaIds: ['2', '3'], world: { w: 1200, h: 800 }, walls: [], duration: 60, hide: 10, players })
+      socket().say(state())
+    })
+    expect(screen.getByText('Hide! Mafia: Bob and Cy')).toBeTruthy()
+    expect(screen.getByText(/tip in 12s/)).toBeTruthy()
+    act(() => socket().say(state({ tip: { seq: 1, you: true, left: 5 } })))
+    expect(screen.getByRole('alert').textContent).toMatch(/mafia know which way you are/)
+    act(() => socket().say(state({ tip: { seq: 2, you: false, left: 5 } })))
+    expect(screen.getByRole('alert').textContent).toMatch(/tip about where a villager is hiding/)
+    act(() => socket().say(state()))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('tells the mafia when a tip arrives', () => {
+    render(<HideSeekGame />)
+    act(() => socket().open())
+    const players = [{ id: '1', name: 'Ann' }, { id: '2', name: 'Bob' }]
+    act(() => {
+      socket().say({ t: 'joined', code: 'ABCD', id: '1' })
+      socket().say({ t: 'room', code: 'ABCD', hostId: '1', phase: 'game', settings: { duration: 60 }, players })
+      socket().say({ t: 'start', you: '1', mafiaId: '1', mafiaIds: ['1'], world: { w: 1200, h: 800 }, walls: [], duration: 60, hide: 10, players })
+      socket().say({ t: 'state', phase: 'play', left: 50, me: { x: 60, y: 60, alive: true, role: 'mafia', cooldown: 0, vision: 320, blind: false, cone: 2.094 }, others: [], shots: [], alive: 1, total: 1, tip: { seq: 1, angle: 0.5, left: 5 }, nextTip: 30 })
+    })
+    expect(screen.getByText('You are the MAFIA')).toBeTruthy()
+    expect(screen.getByRole('alert').textContent).toMatch(/Follow the red arrow/)
+  })
 })

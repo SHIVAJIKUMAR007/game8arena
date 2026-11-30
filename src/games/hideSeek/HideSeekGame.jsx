@@ -3,6 +3,7 @@ import RoomMenu from '../../platform/multiplayer/RoomMenu'
 import '../../platform/multiplayer/multiplayer.css'
 import Arena from './Arena'
 import { useRoom } from './useRoom'
+import { maxMafia } from './vision'
 import './HideSeekGame.css'
 
 const DURATIONS = [
@@ -12,19 +13,30 @@ const DURATIONS = [
   [300, '5 minutes'],
 ]
 const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+const mafiaOf = game => game.mafiaIds ?? [game.mafiaId]
+const nameList = names => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`)
+const mafiaNames = game => nameList(mafiaOf(game).map(id => game.players.find(p => p.id === id)?.name).filter(Boolean))
 
 function Lobby({ rt }) {
   const { room, me } = rt
   const isHost = room.hostId === me?.id
+  const mafia = room.settings.mafia ?? 1
+  const mafiaLimit = room.limits?.maxMafia ?? 1
+  const allowed = maxMafia(room.players.length)
+  const tooMany = mafia > allowed
   return (
     <LobbyShell
       rt={rt}
+      canStart={!tooMany}
+      startNote={tooMany ? `${mafia} mafia need at least ${4 * mafia + 1} players. Villagers must outnumber the mafia more than 3 to 1.` : null}
       footer={
         <details className="mp-how">
           <summary>How to play</summary>
-          <p>One random player is the <b>mafia</b>. The others get 15 seconds to hide, then the mafia is let loose.</p>
-          <p>The mafia wins by shooting everyone before the time runs out. If anyone is still alive at the end, the <b>villagers</b> win.</p>
-          <p>You can only see a short way around you, and walls block your view and the bullets. Move with WASD or the arrow keys, aim with the mouse, click or press Space to shoot. On a phone, use the stick and tap to shoot.</p>
+          <p>The host picks how many players are the <b>mafia</b> (villagers must outnumber them more than 3 to 1). The others get 15 seconds to hide, then the mafia are let loose.</p>
+          <p>The mafia win by shooting everyone before the time runs out. If anyone is still alive at the end, the <b>villagers</b> win.</p>
+          <p>Villagers see a short way all around them. The mafia only see a 120° cone in the direction they aim. Walls block everyone&apos;s view and the bullets.</p>
+          <p>Every 30 seconds the mafia get a tip: an arrow pointing the way one villager is. That villager hears an alarm, so they know to move.</p>
+          <p>Move with WASD or the arrow keys, aim with the mouse, click or press Space to shoot. On a phone, use the stick and tap to shoot.</p>
         </details>
       }
     >
@@ -49,14 +61,27 @@ function Lobby({ rt }) {
           <b>{DURATIONS.find(([s]) => s === room.settings.duration)?.[1]}</b>
         )}
       </label>
+      <label className="mp-field">
+        <span>Mafia</span>
+        {isHost && mafiaLimit > 1 ? (
+          <select aria-label="Mafia" value={mafia} onChange={e => rt.setMafia(Number(e.target.value))}>
+            {Array.from({ length: mafiaLimit }, (_, i) => i + 1).map(n => (
+              <option key={n} value={n} disabled={n > allowed && n !== mafia}>
+                {n} {n > allowed ? `(needs ${4 * n + 1}+ players)` : ''}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <b>{mafia}</b>
+        )}
+      </label>
     </LobbyShell>
   )
 }
 
 function Result({ rt }) {
   const { game, over, room, me } = rt
-  const iAmMafia = game.mafiaId === game.you
-  const mafiaName = game.players.find(p => p.id === game.mafiaId)?.name
+  const iAmMafia = mafiaOf(game).includes(game.you)
   const iWon = (over.winner === 'mafia') === iAmMafia
   const isHost = room?.hostId === me?.id
   return (
@@ -65,7 +90,7 @@ function Result({ rt }) {
         <h2>{over.winner === 'mafia' ? 'Mafia wins!' : 'Villagers win!'}</h2>
         <p>
           {over.winner === 'mafia'
-            ? `${mafiaName} got everyone.`
+            ? `${mafiaNames(game)} got everyone.`
             : `${over.survivors} ${over.survivors === 1 ? 'villager' : 'villagers'} survived.`}
           {' '}{iWon ? 'You won!' : 'Better luck next round.'}
         </p>
@@ -82,14 +107,21 @@ function Result({ rt }) {
 
 function Match({ rt }) {
   const { game, hud } = rt
-  const iAmMafia = game.mafiaId === game.you
-  const mafiaName = game.players.find(p => p.id === game.mafiaId)?.name
+  const iAmMafia = mafiaOf(game).includes(game.you)
+  const partners = nameList(mafiaOf(game).filter(id => id !== game.you).map(id => game.players.find(p => p.id === id)?.name).filter(Boolean))
+  let tipBanner = null
+  if (hud?.meAlive && hud.tip === 'mafia') tipBanner = 'Tip! A villager is that way. Follow the red arrow.'
+  else if (hud?.meAlive && hud.tip === 'you') tipBanner = 'Alarm! The mafia know which way you are. Move now!'
+  else if (hud?.meAlive && hud.tip === 'other') tipBanner = 'The mafia got a tip about where a villager is hiding.'
   return (
     <div className="hs-match">
       <header className="hs-hud">
-        <span className={`hs-role ${iAmMafia ? 'mafia' : ''}`}>{iAmMafia ? 'You are the MAFIA' : `Hide! Mafia: ${mafiaName}`}</span>
+        <span className={`hs-role ${iAmMafia ? 'mafia' : ''}`}>{iAmMafia ? `You are the MAFIA${partners ? ` with ${partners}` : ''}` : `Hide! Mafia: ${mafiaNames(game)}`}</span>
         <span className="hs-time" aria-label="Time left">{hud ? clock(hud.phase === 'hide' ? game.duration : hud.left) : clock(game.duration)}</span>
-        <span className="hs-alive">{game.mapName} · {hud ? `${hud.alive}/${hud.total} alive` : ''}</span>
+        <span className="hs-alive">
+          {game.mapName} · {hud ? `${hud.alive}/${hud.total} alive` : ''}
+          {hud?.phase === 'play' && hud.nextTip !== null ? ` · tip in ${hud.nextTip}s` : ''}
+        </span>
       </header>
       {hud?.phase === 'hide' && (
         <div className="hs-banner" role="status">
@@ -97,6 +129,9 @@ function Match({ rt }) {
         </div>
       )}
       {hud && !hud.meAlive && !rt.over && <div className="hs-banner dead" role="status">You are out. Watching the rest.</div>}
+      {tipBanner && !rt.over && (
+        <div className={`hs-banner tip ${hud.tip}`} role="alert">{tipBanner}</div>
+      )}
       <Arena game={game} snapRef={rt.snapRef} shotsRef={rt.shotsRef} send={rt.send} />
       {rt.over && <Result rt={rt} />}
     </div>

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { CONFIG, MAX_PLAYERS, RADIUS, circleHitsWall, createSim, lineOfSight, rayWallDistance } from './hideSeekSim.js'
+import {
+  CONFIG, MAX_MAFIA, MAX_PLAYERS, RADIUS, angleBetween, circleHitsWall, createSim, inCone, lineOfSight, maxMafia, rayWallDistance,
+} from './hideSeekSim.js'
 import { MAPS, MAP_IDS, WORLD, getMap } from './maps.js'
 
 // A small fixed arena for the rules tests, so they do not depend on how the real maps are laid out.
@@ -300,5 +302,114 @@ describe('what each player can see', () => {
     expect(snap.me.role).toBe('villager')
     expect(snap.left).toBeCloseTo(5)
     expect(sim.snapshotFor('ghost')).toBeNull()
+  })
+})
+
+describe('the mafia’s view cone', () => {
+  it('only shows the mafia players inside 120 degrees of their aim, and never through walls', () => {
+    const sim = make(3, { hide: 0 })
+    put(sim, 'p0', 600, 780)
+    put(sim, 'p1', 800, 780) // to the right, in the open
+    put(sim, 'p2', 400, 780) // to the left
+    sim.setInput('p0', { aim: 0 })
+    let seen = sim.snapshotFor('p0').others.map(o => o.id)
+    expect(seen).toEqual(['p1'])
+    sim.setInput('p0', { aim: Math.PI })
+    seen = sim.snapshotFor('p0').others.map(o => o.id)
+    expect(seen).toEqual(['p2'])
+    sim.setInput('p0', { aim: -Math.PI / 2 }) // looking straight up: both are 90 degrees off, outside the 60 degree half-cone
+    expect(sim.snapshotFor('p0').others).toEqual([])
+    expect(sim.snapshotFor('p0').me.cone).toBeCloseTo((120 * Math.PI) / 180, 2)
+    put(sim, 'p0', 100, 200)
+    put(sim, 'p1', 450, 200) // behind a house, in front and in range
+    sim.setInput('p0', { aim: 0 })
+    expect(sim.snapshotFor('p0').others.map(o => o.id)).not.toContain('p1')
+  })
+
+  it('keeps villagers seeing all the way round', () => {
+    const sim = make(2, { hide: 0 })
+    put(sim, 'p1', 600, 780)
+    put(sim, 'p0', 500, 780)
+    sim.setInput('p1', { aim: 0 })
+    expect(sim.snapshotFor('p1').others.map(o => o.id)).toEqual(['p0'])
+    expect(sim.snapshotFor('p1').me.cone).toBeUndefined()
+  })
+
+  it('measures angles across the wrap-around', () => {
+    expect(angleBetween(Math.PI - 0.1, -Math.PI + 0.1)).toBeCloseTo(0.2)
+    expect(inCone(0, 0, 0, 10, 0)).toBe(true)
+    expect(inCone(0, 0, Math.PI, 10, 0)).toBe(false)
+  })
+})
+
+describe('tips for the mafia', () => {
+  it('every 30 seconds of play, points each mafia at a villager and alarms that villager', () => {
+    const sim = make(3, { hide: 2, duration: 120 })
+    run(sim, 2 + 29)
+    expect(sim.tip).toBeNull()
+    expect(sim.snapshotFor('p0').nextTip).toBeLessThan(2)
+    run(sim, 1.1)
+    expect(sim.tip.seq).toBe(1)
+    const target = sim.players.get(sim.tip.target)
+    const mafia = sim.players.get('p0')
+    const tip = sim.snapshotFor('p0').tip
+    expect(tip.angle).toBeCloseTo(Math.atan2(target.y - mafia.y, target.x - mafia.x), 1)
+    const other = target.id === 'p1' ? 'p2' : 'p1'
+    expect(sim.snapshotFor(target.id).tip).toMatchObject({ seq: 1, you: true })
+    expect(sim.snapshotFor(other).tip).toMatchObject({ seq: 1, you: false })
+    expect(sim.snapshotFor(other).tip.angle).toBeUndefined() // villagers are not told where anyone is
+    run(sim, CONFIG.tipShow)
+    expect(sim.snapshotFor('p0').tip).toBeNull()
+    run(sim, 30 - CONFIG.tipShow)
+    expect(sim.tip.seq).toBe(2)
+  })
+
+  it('gives no tips while the villagers hide', () => {
+    const sim = make(3, { hide: 40 })
+    run(sim, 39)
+    expect(sim.tip).toBeNull()
+    expect(sim.snapshotFor('p0').nextTip).toBeNull()
+  })
+})
+
+describe('more than one mafia', () => {
+  const players = n => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}` }))
+
+  it('only allows as many mafia as keep villagers more than 3 to 1', () => {
+    expect([2, 4, 5, 8, 9, 13].map(maxMafia)).toEqual([1, 1, 1, 1, 2, 3])
+    expect(MAX_MAFIA).toBe(2)
+    expect(() => createSim({ players: players(8), mafiaIds: ['p0', 'p1'], duration: 60, map: TEST_MAP })).toThrow(RangeError)
+    expect(() => createSim({ players: players(9), mafiaIds: ['p0', 'p0'], duration: 60, map: TEST_MAP })).toThrow(RangeError)
+    expect(() => createSim({ players: players(9), mafiaIds: [], duration: 60, map: TEST_MAP })).toThrow(RangeError)
+  })
+
+  it('starts the mafia near the middle on free spots, lets them see each other, and counts only villagers', () => {
+    const sim = createSim({ players: players(9), mafiaIds: ['p0', 'p5'], duration: 60, hide: 0, map: TEST_MAP, random: seeded() })
+    const a = sim.players.get('p0')
+    const b = sim.players.get('p5')
+    expect(b.role).toBe('mafia')
+    expect(`${a.x},${a.y}`).not.toBe(`${b.x},${b.y}`)
+    expect(circleHitsWall(WALLS, b.x, b.y)).toBe(false)
+    expect(sim.totalVillagers()).toBe(7)
+    put(sim, 'p5', 1100, 60) // far away and behind them
+    expect(sim.snapshotFor('p0').others.map(o => o.id)).toContain('p5')
+  })
+
+  it('keeps going when one mafia leaves and the villagers win when all have left', () => {
+    const sim = createSim({ players: players(9), mafiaIds: ['p0', 'p5'], duration: 60, hide: 0, map: TEST_MAP, random: seeded() })
+    sim.removePlayer('p0')
+    sim.step(0.1)
+    expect(sim.phase).toBe('play')
+    sim.removePlayer('p5')
+    sim.step(0.1)
+    expect(sim.winner).toBe('villagers')
+  })
+
+  it('tips every mafia with their own direction', () => {
+    const sim = createSim({ players: players(9), mafiaIds: ['p0', 'p5'], duration: 60, hide: 0, map: TEST_MAP, random: seeded() })
+    put(sim, 'p5', 100, 400)
+    sim.giveTip()
+    expect(Object.keys(sim.tip.angles).sort()).toEqual(['p0', 'p5'])
+    expect(sim.snapshotFor('p5').tip.angle).not.toBe(sim.snapshotFor('p0').tip.angle)
   })
 })

@@ -13,6 +13,11 @@
   background: rgba(255, 224, 138, .95); color: #3a2a00; font-weight: 800; font-size: .9rem; pointer-events: none;
 }
 .hs-banner.dead { background: rgba(214, 48, 49, .92); color: #fff; }
+.hs-banner.tip.mafia { background: rgba(176, 34, 34, .95); color: #fff; }
+.hs-banner.tip.you { background: #d63031; color: #fff; animation: hs-alarm .5s steps(2, jump-none) infinite; }
+.hs-banner.tip.other { background: rgba(255, 146, 43, .95); color: #2a1500; }
+@keyframes hs-alarm { 50% { background: #ffe08a; color: #3a0000; } }
+@media (prefers-reduced-motion: reduce) { .hs-banner.tip.you { animation: none; } }
 .hs-arena { position: relative; flex: 1; min-height: 0; }
 .hs-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; outline: none; }
 .hs-stick {

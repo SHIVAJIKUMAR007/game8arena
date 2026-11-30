@@ -458,11 +458,13 @@ export const gameContent = {
     genres: ['Multiplayer', 'Hide and seek', 'Party game'],
     intro: [
       'Mafia Hunt is a multiplayer hide and seek game for friends in the same room. One computer on your Wi-Fi hosts the game, and everyone else opens its address on a phone or laptop, joins with a four letter room code and plays together. There is no account and nothing to install on the other devices.',
-      'When the round starts, one random player becomes the mafia and gets a gun. Everyone else is a villager and has 15 seconds to hide on one of five maps, from crates and houses to a maze and a forest. You can only see a short way around you, and walls block your view and the bullets. The mafia wins by shooting every villager before the timer runs out. If anyone is still alive at the end, the villagers win. The host chooses the map and how long a round lasts, from one to five minutes.',
+      'When the round starts, one random player becomes the mafia and gets a gun. With nine players the host can choose two mafia instead. Everyone else is a villager and has 15 seconds to hide on one of five maps, from crates and houses to a maze and a forest. Villagers see a short way all around them, the mafia only see a 120 degree cone in front of them, and walls block everyone’s view and the bullets. Every 30 seconds the mafia get an arrow pointing toward one villager, and that villager hears an alarm. The mafia wins by shooting every villager before the timer runs out. If anyone is still alive at the end, the villagers win. The host chooses the map and how long a round lasts, from one to five minutes.',
     ],
     tips: [
       'As a villager, break the mafia’s line of sight. Keep a wall between you and them, and move when they look the other way.',
       'The maps are big. Use the small map in the corner to see where the walls are before you pick a hiding place.',
+      'When your alarm goes off, the mafia have just been pointed at you. Move to a new hiding place before they arrive.',
+      'As the mafia, you only see in front of you. Turn often, so nobody can creep up behind you.',
       'Listen for the shot. A shot lights up the line it travelled, which shows the mafia where you are not, and shows you where they are.',
       'As the mafia, check the corners of houses and sweep the edges of the map. Villagers like to hide in the corners.',
       'The gun needs a moment to reload. Do not fire at a gap, wait until you can see someone.',
@@ -470,9 +472,10 @@ export const gameContent = {
     faq: [
       { q: 'How do I host a game?', a: 'Open Mafia Hunt, enter your name and choose Create a room. Your browser becomes the host, so keep that page open. Share the 4-letter code and friends join from their own browsers. Nothing to install.' },
       { q: 'How do my friends join?', a: 'They open the Wi-Fi address on their own phone or laptop, choose Mafia Hunt and type the four letter room code. They must be on the same Wi-Fi as the host.' },
-      { q: 'How many people can play?', a: 'From two to nine players. One is the mafia and the rest are villagers.' },
-      { q: 'Who is the mafia?', a: 'The game picks one player at random when the host starts it. Everyone is told who the mafia is, so the game is about hiding, not guessing.' },
-      { q: 'Why is the screen dark?', a: 'Each player can only see a circle around them. The server only sends you the players you can see, so nobody can look through walls.' },
+      { q: 'How many people can play?', a: 'From two to nine players. Usually one is the mafia and the rest are villagers. Villagers must outnumber the mafia more than 3 to 1, so with nine players the host can choose two mafia.' },
+      { q: 'Who is the mafia?', a: 'The game picks the mafia at random when the host starts it. Everyone is told who the mafia are, so the game is about hiding, not guessing.' },
+      { q: 'Why is the screen dark?', a: 'Villagers can only see a circle around them, and the mafia only see a 120 degree cone in the direction they aim. The server only sends you the players you can see, so nobody can look through walls.' },
+      { q: 'What is the alarm?', a: 'Every 30 seconds the mafia get a tip: an arrow pointing the way one villager is. That villager hears an alarm and sees a warning, so they know it is time to move.' },
       { q: 'How do I control it?', a: 'Move with WASD or the arrow keys, aim with the mouse, and click or press Space to shoot. On a phone use the on-screen stick to move and tap where you want to shoot.' },
       { q: 'What maps are there?', a: 'Five: Crates, Town, Maze, Plaza and Forest. The host picks one in the lobby, or leaves it on Random and the game picks for you.' },
       { q: 'How long does a round last?', a: 'The host chooses one, two, three or five minutes in the lobby. The mafia is held back for the first 15 seconds so the villagers can hide.' },
