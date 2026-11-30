@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -53,6 +53,51 @@ const retiredBlogSlugs = [
   'skyline-rescue-strategy-game-concept',
   'team-shield-survival-game-concept',
 ]
+
+const consolidatedBlogSlugs = [
+  'memory-sequence-level-12-pad-shuffle',
+  'arrow-escape-rainbow-arrows',
+  'arrow-escape-level-28',
+  'merge-rush-target-tiles',
+  'merge-rush-endless-mode',
+  'find-god-level-board-sizes',
+  'box-escape-par-score',
+  'traffic-escape-undo-moves',
+  'memory-sequence-keyboard-controls',
+  'color-connect-move-limit',
+  'pipe-connect-bolted-pipes',
+  'code-breaker-possible-codes-counter',
+  'sudoku-daily-challenge',
+  'word-guess-repeated-letters',
+  'word-guess-daily-word',
+  'minesweeper-chording',
+  'minesweeper-safe-first-click',
+  'klondike-empty-columns',
+  'klondike-solitaire-scoring',
+  'arrow-escape-three-star-levels',
+  'merge-rush-daily-challenge',
+  'merge-rush-combo-scoring',
+  'find-god-discard-or-search',
+  'find-god-daily-challenge',
+  'box-escape-mobile-controls',
+  'box-escape-multiple-crates',
+  'traffic-escape-truck-blockers',
+  'memory-sequence-without-sound',
+  'color-connect-keyboard-controls',
+  'pipe-connect-timer-first-move',
+  'code-breaker-opening-guess',
+  'sudoku-level-difficulty',
+  'word-guess-three-stars',
+  'minesweeper-classic-campaign',
+  'solitaire-winnable-deals',
+  'best-brain-games-for-adults',
+  'get-better-at-puzzle-games',
+  'best-memory-games-online',
+]
+
+const staticRedirectRules = new Set(
+  readFileSync(join(process.cwd(), 'public', '_redirects'), 'utf8').trim().split(/\r?\n/)
+)
 
 describe('SEO', () => {
   it.each(games.map(g => [g.id]))('game "%s" has landing-page copy that fits Google’s limits', id => {
@@ -147,7 +192,7 @@ describe('SEO', () => {
 
 describe('Blog SEO', () => {
   it('new Game8Arena guides meet the long-form content requirements', () => {
-    expect(seoBlogPosts).toHaveLength(20)
+    expect(seoBlogPosts).toHaveLength(19)
     for (const post of seoBlogPosts) {
       const bodyText = post.body
         .flatMap(block => Array.isArray(block) ? block : typeof block === 'string' ? [block] : [])
@@ -167,8 +212,8 @@ describe('Blog SEO', () => {
     }
   })
 
-  it('the additional 20 guides meet long-form and metadata requirements', () => {
-    expect(seoBlogPostsMore).toHaveLength(20)
+  it('the retained additional guides meet long-form and metadata requirements', () => {
+    expect(seoBlogPostsMore).toHaveLength(2)
     for (const post of seoBlogPostsMore) {
       const bodyText = post.body
         .flatMap(block => Array.isArray(block) ? block : typeof block === 'string' ? [block] : [])
@@ -194,8 +239,8 @@ describe('Blog SEO', () => {
   })
 
   it('the puzzle guides meet long-form and metadata requirements', () => {
-    expect(seoBlogPostsThird).toHaveLength(20)
-    expect(new Set(seoBlogPostsThird.map(post => post.keyword.toLowerCase())).size).toBe(20)
+    expect(seoBlogPostsThird).toHaveLength(4)
+    expect(new Set(seoBlogPostsThird.map(post => post.keyword.toLowerCase())).size).toBe(4)
     for (const post of seoBlogPostsThird) {
       const bodyText = post.body
         .flatMap(block => Array.isArray(block) ? block : typeof block === 'string' ? [block] : [])
@@ -243,6 +288,25 @@ describe('Blog SEO', () => {
     }
     expect(vercelConfig.redirects).toContainEqual({ source: '/blog', destination: '/blogs', statusCode: 301 })
     expect(vercelConfig.redirects).toContainEqual({ source: '/blog/:path*', destination: '/blogs/:path*', statusCode: 301 })
+  })
+
+  it('keeps 45 useful blog posts and redirects consolidated URLs to live guides', () => {
+    expect(blogPosts).toHaveLength(45)
+    expect(consolidatedBlogSlugs).toHaveLength(38)
+    for (const slug of consolidatedBlogSlugs) {
+      const rule = vercelConfig.redirects.find(item => item.source === `/blogs/${slug}`)
+      expect(rule, slug).toBeTruthy()
+      expect(blogPosts.some(post => post.slug === slug), slug).toBe(false)
+      expect(blogPosts.some(post => `/blogs/${post.slug}` === rule.destination), `${slug}: ${rule.destination}`).toBe(true)
+    }
+
+    expect(vercelConfig.redirects).toHaveLength(60)
+    for (const rule of vercelConfig.redirects) {
+      const source = rule.source.replace('/:path*', '/*')
+      const destination = rule.destination.replace(':path*', ':splat')
+      expect(staticRedirectRules.has(`${source} ${destination} ${rule.statusCode}`), rule.source).toBe(true)
+    }
+    expect(staticRedirectRules.size).toBe(vercelConfig.redirects.length)
   })
 
   it('about page identifies the operator and explains the site in at least 400 words', () => {
@@ -392,11 +456,11 @@ describe('Blog SEO', () => {
   })
 
   it('additional guide renders its images and nested headings', () => {
-    at('/blogs/pipe-connect-bolted-pipes')
+    at('/blogs/box-escape-deadlocks')
     const images = screen.getAllByRole('img')
     expect(images).toHaveLength(1)
-    expect(images[0].getAttribute('src')).toBe('/Game8ArenaGamesImages/Pipe%20Connect.webp')
-    expect(screen.getByRole('heading', { level: 3, name: 'Fixed pieces narrow the route' })).toBeTruthy()
+    expect(images[0].getAttribute('src')).toBe('/Game8ArenaGamesImages/Box%20Escape.webp')
+    expect(screen.getByRole('heading', { level: 3, name: 'Check walls, corners and access squares' })).toBeTruthy()
     expect(screen.queryByRole('link', { name: 'Photo source' })).toBeNull()
   })
 

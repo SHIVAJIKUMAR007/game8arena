@@ -14,7 +14,7 @@ const articleDrafts = [
     secondaryKeywords: ['Family Sort tips', 'online water sort game', 'free liquid sort puzzle', 'Family Sort coins', 'bottle sorting strategy'],
     longTailKeywords: ['how to play Family Sort', 'what are the Family Sort pouring rules', 'how to earn coins in Family Sort'],
     internalLinkOpportunities: ['/play/family', '/blogs/how-to-solve-sudoku-for-beginners', '/blogs/best-free-online-puzzle-games'],
-    suggestedRelatedArticles: ['/blogs/sudoku-level-difficulty', '/blogs/get-better-at-puzzle-games'],
+    suggestedRelatedArticles: ['/blogs/how-to-solve-sudoku-for-beginners', '/blogs/best-free-online-puzzle-games'],
     body: [
       'Family Sort water sort puzzle play begins with a row of glass bottles and four layers of colour in each. The goal is simple: pour the liquid until every bottle is empty or contains only one colour. A free browser game should make that goal easy to understand without adding an account or download, and Family Sort keeps the first decision small. You tap one bottle, then tap another bottle that can receive the top layer.',
       'The pouring rules matter more than speed. A bottle can receive liquid when it is empty or when the colour on top matches the layer being moved. It must also have enough space for at least part of the top group. Only matching layers on top of the source bottle move, and colours do not mix.',
