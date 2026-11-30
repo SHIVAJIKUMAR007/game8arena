@@ -16,7 +16,8 @@
 import { MAX_MAFIA, MAX_PLAYERS as HIDE_MAX, createSim, maxMafia } from './hideSeekSim.js'
 import { MAPS, MAP_IDS, getMap } from './maps.js'
 import {
-  CLUE_SECONDS, END_RULES, MAX_PLAYERS as UNDERCOVER_MAX, MIN_PLAYERS as UNDERCOVER_MIN, createUndercover, defaultSettings, validateSettings,
+  CLUE_SECONDS, DISCUSS_SECONDS, END_RULES, MAX_PLAYERS as UNDERCOVER_MAX, MIN_PLAYERS as UNDERCOVER_MIN, createUndercover, defaultSettings,
+  nextRoleHistory, validateSettings,
 } from './undercover.js'
 import {
   MAX_PLAYERS as BINGO_MAX, MIN_PLAYERS as BINGO_MIN, TURN_SECONDS, createBingo, defaultSettings as bingoSettings, isValidBoard,
@@ -76,7 +77,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
     else if (room.type === 'tictactoe') msg.limits = { bestOf: BEST_OF, first: FIRST_MOVES }
     else if (room.type === 'bingo') msg.limits = { turnSeconds: TURN_SECONDS }
     else if (room.type === 'tambola') msg.limits = { callSeconds: CALL_SECONDS, markSeconds: MARK_SECONDS, tickets: TICKET_COUNTS }
-    else msg.limits = { min: UNDERCOVER_MIN, max: UNDERCOVER_MAX, clueSeconds: CLUE_SECONDS, endRules: END_RULES }
+    else msg.limits = { min: UNDERCOVER_MIN, max: UNDERCOVER_MAX, clueSeconds: CLUE_SECONDS, discussSeconds: DISCUSS_SECONDS, endRules: END_RULES }
     for (const p of room.players.values()) send(p, msg)
   }
 
@@ -138,6 +139,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
     const t = now()
     for (const p of room.players.values()) send(p, ug.view(p.id, t))
     if (ug.phase === 'over' && room.phase === 'game') {
+      room.roleHistory = nextRoleHistory(room.roleHistory, ug.seats) // so the same player is not the infiltrator every game
       stopGame(room)
       room.phase = 'over'
       broadcastRoom(room)
@@ -148,7 +150,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
     const list = [...room.players.values()]
     const check = validateSettings(list.length, room.settings)
     if (!check.ok) return error(host, check.error)
-    room.ug = createUndercover({ players: list.map(p => ({ id: p.id, name: p.name })), settings: { ...room.settings }, random, now: now() })
+    room.ug = createUndercover({ players: list.map(p => ({ id: p.id, name: p.name })), settings: { ...room.settings }, random, now: now(), history: room.roleHistory })
     room.phase = 'game'
     broadcastRoom(room)
     flushUndercover(room)
@@ -308,6 +310,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
       s.undercover = int(msg.undercover, 0, UNDERCOVER_MAX) ?? s.undercover
       s.mrwhite = int(msg.mrwhite, 0, UNDERCOVER_MAX) ?? s.mrwhite
       if (CLUE_SECONDS.includes(msg.clueSeconds)) s.clueSeconds = msg.clueSeconds
+      if (DISCUSS_SECONDS.includes(msg.discussSeconds)) s.discussSeconds = msg.discussSeconds
       if (END_RULES.includes(msg.endRule)) s.endRule = msg.endRule
     }
   }

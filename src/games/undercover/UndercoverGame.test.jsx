@@ -34,7 +34,7 @@ afterEach(() => {
 const roomMsg = (n, settings = {}, hostId = '1') => ({
   t: 'room', code: 'ABCD', game: 'undercover', hostId, phase: 'lobby',
   settings: { undercover: 1, mrwhite: 0, clueSeconds: 30, endRule: 'parity', ...settings },
-  limits: { min: 3, max: 20, clueSeconds: [20, 30, 45, 60], endRules: ['parity', 'last'] },
+  limits: { min: 3, max: 20, clueSeconds: [20, 30, 45, 60], discussSeconds: [0, 30, 60, 90, 120, 180], endRules: ['parity', 'last'] },
   players: Array.from({ length: n }, (_, i) => ({ id: String(i + 1), name: `P${i + 1}` })),
 })
 
@@ -85,6 +85,15 @@ describe('Undercover lobby', () => {
     expect(sent('settings')).toContainEqual({ t: 'settings', clueSeconds: 45 })
     fireEvent.change(screen.getByLabelText('Infiltrators win when'), { target: { value: 'last' } })
     expect(sent('settings')).toContainEqual({ t: 'settings', endRule: 'last' })
+    fireEvent.change(screen.getByLabelText('Discussion time'), { target: { value: '120' } })
+    expect(sent('settings')).toContainEqual({ t: 'settings', discussSeconds: 120 })
+  })
+
+  it('offers the discussion times from the server, including none', () => {
+    enter(4, { discussSeconds: 60 })
+    const select = screen.getByLabelText('Discussion time')
+    expect([...select.options].map(o => o.textContent)).toEqual(['None, vote straight away', '30 seconds', '1 minute', '1 min 30 s', '2 minutes', '3 minutes'])
+    expect(select.value).toBe('60')
   })
 
   it('blocks Start when the two role counts add up to more than half the players', () => {
@@ -119,11 +128,27 @@ describe('Undercover game', () => {
     enter(4)
     showGame(view())
     expect(screen.getByText('Coffee')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Hide' }))
+    const hide = screen.getByRole('button', { name: 'Hide' })
+    expect(hide.querySelector('svg.uc-eye')).toBeTruthy() // an eye icon in front of the label
+    fireEvent.click(hide)
     expect(screen.queryByText('Coffee')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Show' }).querySelector('svg.uc-eye')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Show' }))
     fireEvent.click(screen.getByRole('button', { name: 'I’m ready' }))
     expect(sent('uc')).toEqual([{ t: 'uc', a: 'ready' }])
+  })
+
+  it('gives time to talk it over after the clues, and sends ready to vote', () => {
+    enter(4)
+    const players = view().players.map((p, i) => ({ ...p, ready: undefined, done: i === 1 }))
+    showGame(view({ phase: 'discuss', left: 60, players, rounds: [{ round: 1, items: [{ id: '2', text: 'hot' }] }] }))
+    expect(screen.getByText('Talk it over')).toBeTruthy()
+    expect(screen.getByText('ready to vote')).toBeTruthy()
+    expect(screen.getAllByText('talking')).toHaveLength(3)
+    fireEvent.click(screen.getByRole('button', { name: 'Ready to vote' }))
+    expect(sent('uc')).toEqual([{ t: 'uc', a: 'done' }])
+    act(() => socket().say(view({ phase: 'discuss', left: 50, players: players.map(p => (p.id === '1' ? { ...p, done: true } : p)), you: { ...view().you, done: true } })))
+    expect(screen.getByRole('button', { name: /Waiting for 2 more/ }).hasAttribute('disabled')).toBe(true)
   })
 
   it('tells Mr. White they have no word', () => {

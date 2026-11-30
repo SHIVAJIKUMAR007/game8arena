@@ -491,7 +491,7 @@ export const gameContent = {
     genres: ['Multiplayer', 'Word game', 'Party game'],
     intro: [
       'Undercover is a word deduction party game for three or more players on the same Wi-Fi. One computer hosts the game, and everyone else opens its address on a phone or laptop and joins with a four letter room code. Each player secretly gets a word, and nobody knows what anyone else was given.',
-      'Civilians all get the same word. The Undercover get a similar word, so they think they are civilians. Mr. White gets no word and has to bluff. Each round everyone gives a short clue in turn, then the group votes one player out. If Mr. White is voted out, they get one guess at the civilians’ word, and a right guess wins the game. The host chooses how many Undercover and Mr. White there are, as long as together they are at most half of the players.',
+      'Civilians all get the same word. The Undercover get a similar word, so they think they are civilians. Mr. White gets no word and has to bluff. Each round everyone gives a short clue in a new random order, the group talks it over for as long as the host chose, then votes one player out. If Mr. White is voted out, they get one guess at the civilians’ word, and a right guess wins the game. The host chooses how many Undercover and Mr. White there are, as long as together they are at most half of the players.',
     ],
     tips: [
       'As a civilian, give a clue that is true for your word but not too obvious. A clue that points straight at the word also helps the Undercover.',
@@ -504,6 +504,8 @@ export const gameContent = {
       { q: 'How many players do I need?', a: 'At least three. The game works with up to twenty players in one room.' },
       { q: 'How many Undercover and Mr. White can there be?', a: 'The host picks both numbers in the lobby. Together they must be at most half of the players, rounded down, and there must be at least one of them. With nine players that is up to four.' },
       { q: 'Does the Undercover know they are the Undercover?', a: 'No. They get a word that looks normal and have to work out from the clues that it is different. Mr. White knows because there is no word on the screen.' },
+      { q: 'Who speaks first?', a: 'The speaking order is shuffled at the start of every round, so it is never the same person each time. Mr. White never speaks first, because they have no word to start from.' },
+      { q: 'How long is the discussion?', a: 'The host picks it in the lobby: none, 30 seconds, or one to three minutes. Voting starts when the time is up, or earlier if everyone taps Ready to vote.' },
       { q: 'What happens if the vote is tied?', a: 'The tied players go to a second vote. If that is tied too, nobody is out and the next round starts.' },
       { q: 'What does Mr. White do when they are voted out?', a: 'They get one chance to type the civilians’ word. If it matches, ignoring case and spaces, Mr. White wins at once. If not, the game goes on.' },
       { q: 'When does the game end?', a: 'Civilians win when every Undercover and Mr. White is out. The infiltrators win when the civilians are no more than them, or you can switch the lobby setting so they only win when one civilian is left. Mr. White also wins by guessing the word.' },

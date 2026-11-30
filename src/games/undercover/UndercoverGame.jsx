@@ -7,6 +7,18 @@ import { useUndercover } from './useUndercover'
 import './UndercoverGame.css'
 
 const CLUE_LABEL = s => `${s} seconds`
+const DISCUSS_LABEL = s => (s === 0 ? 'None, vote straight away' : s < 60 ? `${s} seconds` : s % 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s / 60} minute${s === 60 ? '' : 's'}`)
+
+/** An eye, or a crossed-out eye, for the show and hide button. */
+function EyeIcon({ open }) {
+  return (
+    <svg className="uc-eye" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+      {!open && <path d="M4 4l16 16" />}
+    </svg>
+  )
+}
 
 /** Seconds left in the current phase, counted down locally from what the server last said. */
 function useCountdown(view, receivedAt) {
@@ -24,6 +36,7 @@ function Lobby({ rt }) {
   const n = room.players.length
   const max = Math.floor(n / 2)
   const { undercover: x, mrwhite: y, clueSeconds, endRule } = room.settings
+  const discussSeconds = room.settings.discussSeconds ?? 0
   const infiltrators = x + y
   const civilians = n - infiltrators
   let problem = ''
@@ -47,7 +60,7 @@ function Lobby({ rt }) {
         <details className="mp-how">
           <summary>How to play</summary>
           <p>Everyone secretly gets a word. <b>Civilians</b> all get the same word. The <b>Undercover</b> get a similar one and do not know it. <b>Mr. White</b> gets no word.</p>
-          <p>Each round, everyone gives a one-word clue in turn, then you vote someone out. When Mr. White is voted out, they get one guess at the civilians’ word.</p>
+          <p>Each round, everyone gives a one-word clue in a new random order, you talk it over, then you vote someone out. When Mr. White is voted out, they get one guess at the civilians’ word.</p>
           <p>Civilians win by voting out every Undercover and Mr. White. Otherwise the infiltrators win when the civilians are outnumbered.</p>
         </details>
       }
@@ -62,6 +75,14 @@ function Lobby({ rt }) {
             {(room.limits?.clueSeconds || [20, 30, 45, 60]).map(s => <option key={s} value={s}>{CLUE_LABEL(s)}</option>)}
           </select>
         ) : <b>{CLUE_LABEL(clueSeconds)}</b>}
+      </label>
+      <label className="mp-field">
+        <span>Discussion time</span>
+        {isHost ? (
+          <select aria-label="Discussion time" value={discussSeconds} onChange={e => rt.setSettings({ discussSeconds: Number(e.target.value) })}>
+            {(room.limits?.discussSeconds || [0, 30, 60, 90, 120, 180]).map(s => <option key={s} value={s}>{DISCUSS_LABEL(s)}</option>)}
+          </select>
+        ) : <b>{DISCUSS_LABEL(discussSeconds)}</b>}
       </label>
       <label className="mp-field">
         <span>Infiltrators win when</span>
@@ -85,7 +106,10 @@ function WordCard({ you }) {
         {shown ? (you.mrWhite ? 'Mr. White' : you.word) : '••••••'}
       </div>
       {you.mrWhite && shown && <div className="uc-card-hint">You have no word. Listen to the clues and blend in.</div>}
-      <button type="button" className="uc-peek" onClick={() => setShown(s => !s)}>{shown ? 'Hide' : 'Show'}</button>
+      <button type="button" className="uc-peek" onClick={() => setShown(s => !s)}>
+        <EyeIcon open={!shown} />
+        {shown ? 'Hide' : 'Show'}
+      </button>
     </div>
   )
 }
@@ -154,6 +178,7 @@ function Players({ view, rt }) {
               {!p.alive && p.role && <em className={`uc-tag ${p.role}`}>{p.left ? 'left · ' : ''}{ROLE_NAMES[p.role]}</em>}
               {phase === 'vote' && p.alive && <em className="uc-tag">{p.voted ? 'voted' : 'thinking'}</em>}
               {phase === 'reveal' && <em className="uc-tag">{p.ready ? 'ready' : 'reading'}</em>}
+              {phase === 'discuss' && p.alive && <em className="uc-tag">{p.done ? 'ready to vote' : 'talking'}</em>}
             </span>
             {phase !== 'reveal' && p.alive && clueOf(p.id) && <span className="uc-clue">“{clueOf(p.id)}”</span>}
             {voting && p.alive && p.id !== you.id && (
@@ -210,14 +235,14 @@ function Over({ view, rt }) {
   )
 }
 
-const PHASE_TITLE = { reveal: 'Read your word', clue: 'Give a clue', vote: 'Vote someone out', guess: 'Mr. White’s guess', result: 'Result', over: 'Game over' }
+const PHASE_TITLE = { reveal: 'Read your word', clue: 'Give a clue', discuss: 'Talk it over', vote: 'Vote someone out', guess: 'Mr. White’s guess', result: 'Result', over: 'Game over' }
 
 function Match({ rt }) {
   const { view } = rt
   const left = useCountdown(view, rt.receivedAt)
   const { phase, you } = view
   const speaker = view.players.find(p => p.id === view.turnId)
-  const waiting = view.players.filter(p => p.alive && (phase === 'vote' ? !p.voted : phase === 'reveal' ? !p.ready : false)).length
+  const waiting = view.players.filter(p => p.alive && (phase === 'vote' ? !p.voted : phase === 'reveal' ? !p.ready : phase === 'discuss' ? !p.done : false)).length
   return (
     <div className="uc-match">
       <header className="uc-head">
@@ -243,6 +268,16 @@ function Match({ rt }) {
               <ClueForm rt={rt} />
             </>
           ) : <p>Waiting for <b>{speaker?.name}</b> to give a clue…</p>}
+        </div>
+      )}
+      {phase === 'discuss' && (
+        <div className="uc-action" role="status">
+          <p>Everyone has given a clue. Talk it over: who sounds off? Voting starts when the time is up, or when everyone is ready.</p>
+          {you.alive && (
+            <button type="button" className="mp-btn good" disabled={you.done} onClick={rt.done}>
+              {you.done ? `Waiting for ${waiting} more…` : 'Ready to vote'}
+            </button>
+          )}
         </div>
       )}
       {phase === 'vote' && (

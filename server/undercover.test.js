@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  CLUE_SECONDS, MAX_PLAYERS, MIN_PLAYERS, createUndercover, defaultSettings, maxInfiltrators, normalize, validateSettings,
+  CLUE_SECONDS, DISCUSS_SECONDS, MAX_PLAYERS, MIN_PLAYERS, createUndercover, defaultSettings, maxInfiltrators, nextRoleHistory, normalize,
+  pickInfiltrators, validateSettings,
 } from './undercover.js'
 import { WORD_PAIRS } from './words.js'
 
@@ -10,7 +11,7 @@ const seeded = (seed = 3) => {
 }
 const names = n => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}` }))
 const make = (n = 6, settings = {}, extra = {}) =>
-  createUndercover({ players: names(n), settings: { ...defaultSettings(), ...settings }, random: seeded(), now: 0, pair: ['Coffee', 'Tea'], ...extra })
+  createUndercover({ players: names(n), settings: { ...defaultSettings(), discussSeconds: 0, ...settings }, random: seeded(), now: 0, pair: ['Coffee', 'Tea'], ...extra })
 const roleOf = (g, role) => g.seats.filter(p => p.role === role).map(p => p.id)
 const idOf = (g, role, i = 0) => roleOf(g, role)[i]
 
@@ -22,6 +23,7 @@ function toVote(g, t = 1000) {
     const turn = g.view('p0', t).turnId
     g.act(turn, { a: 'clue', text: `clue${i}` }, t)
   }
+  if (g.phase === 'discuss') for (const p of g.seats) if (p.alive) g.act(p.id, { a: 'done' }, t)
   expect(g.phase).toBe('vote')
 }
 /** Everyone alive votes for `target`, who (not allowed to vote for themselves) votes for someone else. */
@@ -412,5 +414,130 @@ describe('normalize', () => {
     expect(normalize('  Café-Au Lait! ')).toBe('cafeaulait')
     expect(normalize(null)).toBe('')
     expect(normalize('Ice cream')).toBe(normalize('ICECREAM'))
+  })
+})
+
+describe('speaking order', () => {
+  it('is a fresh random order every round, not the seat order', () => {
+    const firsts = new Set()
+    const orders = new Set()
+    for (let s = 1; s <= 30; s++) {
+      const g = createUndercover({ players: names(6), settings: { ...defaultSettings(), discussSeconds: 0 }, random: seeded(s * 7919), pair: ['Coffee', 'Tea'] })
+      for (const p of g.seats) g.act(p.id, { a: 'ready' }, 0)
+      const v = g.view('p0')
+      firsts.add(v.turnId)
+      const order = []
+      for (let i = 0; i < 6; i++) {
+        const id = g.view('p0').turnId
+        order.push(id)
+        g.act(id, { a: 'clue', text: `c${i}` }, 1)
+      }
+      orders.add(order.join())
+      expect(new Set(order).size).toBe(6) // everyone speaks exactly once
+    }
+    expect(firsts.size).toBeGreaterThanOrEqual(4)
+    expect(orders.size).toBeGreaterThan(20)
+  })
+
+  it('never lets Mr. White speak first', () => {
+    for (let s = 1; s <= 40; s++) {
+      const g = createUndercover({ players: names(3), settings: { ...defaultSettings(), undercover: 0, mrwhite: 1 }, random: seeded(s * 104729) })
+      for (const p of g.seats) g.act(p.id, { a: 'ready' }, 0)
+      expect(g.seats.find(p => p.id === g.view('p0').turnId).role).not.toBe('mrwhite')
+    }
+  })
+})
+
+describe('discussion', () => {
+  it('comes between the clues and the vote, for the time the host picked', () => {
+    const g = make(4, { discussSeconds: 90 })
+    for (const p of g.seats) g.act(p.id, { a: 'ready' }, 0)
+    for (let i = 0; i < 4; i++) g.act(g.view('p0').turnId, { a: 'clue', text: `c${i}` }, 1000)
+    expect(g.phase).toBe('discuss')
+    expect(g.view('p0', 1000).left).toBe(90)
+    g.tick(90999)
+    expect(g.phase).toBe('discuss')
+    g.tick(91000)
+    expect(g.phase).toBe('vote')
+  })
+
+  it('ends early once everyone still in is ready to vote, even if someone leaves', () => {
+    const g = make(5, { discussSeconds: 180 })
+    for (const p of g.seats) g.act(p.id, { a: 'ready' }, 0)
+    for (let i = 0; i < 5; i++) g.act(g.view('p0').turnId, { a: 'clue', text: `c${i}` }, 1)
+    const quitter = idOf(g, 'civilian')
+    const rest = g.seats.map(p => p.id).filter(id => id !== quitter)
+    g.act(rest[0], { a: 'done' }, 2)
+    expect(g.view(rest[1]).players.find(p => p.id === rest[0]).done).toBe(true)
+    expect(g.view(rest[0]).you.done).toBe(true)
+    for (const id of rest.slice(1)) g.act(id, { a: 'done' }, 3)
+    expect(g.phase).toBe('discuss') // still waiting for one
+    g.act(quitter, { a: 'done' }, 3)
+    expect(g.phase).toBe('vote')
+    const h = make(5, { discussSeconds: 180 })
+    for (const p of h.seats) h.act(p.id, { a: 'ready' }, 0)
+    for (let i = 0; i < 5; i++) h.act(h.view('p0').turnId, { a: 'clue', text: `c${i}` }, 1)
+    const leaver = idOf(h, 'civilian')
+    for (const p of h.seats) if (p.id !== leaver) h.act(p.id, { a: 'done' }, 2)
+    expect(h.phase).toBe('discuss')
+    h.leave(leaver, 4) // the only one still talking left: on to the vote
+    expect(h.phase).toBe('vote')
+  })
+
+  it('can be switched off, and only takes times from the list', () => {
+    const g = make(3, { discussSeconds: 0 })
+    toVote(g)
+    expect(DISCUSS_SECONDS).toContain(0)
+    expect(validateSettings(4, { ...defaultSettings(), discussSeconds: 45 }).ok).toBe(false)
+    expect(validateSettings(4, { ...defaultSettings(), discussSeconds: 120 }).ok).toBe(true)
+    expect(defaultSettings().discussSeconds).toBe(60)
+  })
+})
+
+describe('fair roles across games', () => {
+  it('picks evenly with no history, and less often someone who was just an infiltrator', () => {
+    const random = seeded(99)
+    const fresh = [0, 0, 0, 0]
+    const weighted = [0, 0, 0, 0]
+    for (let i = 0; i < 4000; i++) {
+      fresh[pickInfiltrators([0, 0, 0, 0], 1, random)[0]]++
+      weighted[pickInfiltrators([2, 0, 0, 0], 1, random)[0]]++
+    }
+    for (const n of fresh) expect(n).toBeGreaterThan(850)
+    expect(weighted[0]).toBeGreaterThan(0) // still possible, so nobody can rule themselves out
+    expect(weighted[0]).toBeLessThan(fresh[0] / 2.5)
+    expect(new Set(pickInfiltrators([0, 1, 0, 3, 0], 3, random)).size).toBe(3)
+  })
+
+  it('remembers recent infiltrators and lets old games fade', () => {
+    const seats = [{ id: 'a', role: 'undercover' }, { id: 'b', role: 'civilian' }, { id: 'c', role: 'mrwhite' }]
+    let h = nextRoleHistory(undefined, seats)
+    expect(h).toEqual({ a: 1, c: 1 })
+    h = nextRoleHistory(h, [{ id: 'a', role: 'undercover' }, { id: 'b', role: 'civilian' }, { id: 'c', role: 'civilian' }])
+    expect(h).toEqual({ a: 1.5, c: 0.5 })
+    for (let i = 0; i < 10; i++) h = nextRoleHistory(h, [{ id: 'b', role: 'civilian' }])
+    expect(h).toEqual({})
+  })
+
+  it('makes a player who was the Undercover last games much less likely to be it again', () => {
+    let host = 0
+    for (let s = 1; s <= 200; s++) {
+      const g = createUndercover({ players: names(3), settings: defaultSettings(), random: seeded(s * 7919), history: { p0: 2 } })
+      if (g.seats[0].role !== 'civilian') host++
+    }
+    expect(host).toBeLessThan(200 / 3 / 2)
+  })
+})
+
+describe('word pairs', () => {
+  it('never repeats a word, so every pair is its own puzzle', () => {
+    const words = WORD_PAIRS.flat().map(normalize)
+    expect(new Set(words).size).toBe(words.length)
+  })
+
+  it('avoids pairs that mean the same thing', () => {
+    const SYNONYMS = [['ocean', 'sea'], ['mountain', 'hill'], ['teacher', 'professor'], ['castle', 'palace'], ['wallet', 'purse'], ['hotel', 'hostel'], ['soup', 'stew'], ['wizard', 'witch']]
+    const pairs = new Set(WORD_PAIRS.map(p => p.map(normalize).sort().join('|')))
+    for (const pair of SYNONYMS) expect(pairs.has(pair.sort().join('|'))).toBe(false)
   })
 })

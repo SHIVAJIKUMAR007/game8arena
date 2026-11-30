@@ -40,6 +40,7 @@ export function useUndercover() {
     ready: () => act('ready'),
     clue: text => act('clue', { text }),
     vote: target => act('vote', { target }),
+    done: () => act('done'),
     guess: text => act('guess', { text }),
   }
 }

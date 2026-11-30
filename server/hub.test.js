@@ -260,7 +260,8 @@ describe('undercover rooms', () => {
     const { host } = setup(1)
     expect(host.last('joined').game).toBe('undercover')
     expect(host.last('room')).toMatchObject({
-      game: 'undercover', settings: { undercover: 1, mrwhite: 0, clueSeconds: 30, endRule: 'parity' }, limits: { min: 3, max: 20 },
+      game: 'undercover', settings: { undercover: 1, mrwhite: 0, clueSeconds: 30, discussSeconds: 60, endRule: 'parity' },
+      limits: { min: 3, max: 20, discussSeconds: [0, 30, 60, 90, 120, 180] },
     })
   })
 
@@ -284,11 +285,11 @@ describe('undercover rooms', () => {
 
   it('lets only the host change role counts, rejecting junk', () => {
     const { host, guests } = setup(6)
-    host.say({ t: 'settings', undercover: 2, mrwhite: 1, clueSeconds: 45, endRule: 'last' })
-    expect(guests[0].last('room').settings).toEqual({ undercover: 2, mrwhite: 1, clueSeconds: 45, endRule: 'last' })
-    guests[0].say({ t: 'settings', undercover: 0 })
-    host.say({ t: 'settings', undercover: 'many', mrwhite: -3, clueSeconds: 5, endRule: 'x' })
-    expect(host.last('room').settings).toEqual({ undercover: 2, mrwhite: 1, clueSeconds: 45, endRule: 'last' })
+    host.say({ t: 'settings', undercover: 2, mrwhite: 1, clueSeconds: 45, discussSeconds: 120, endRule: 'last' })
+    expect(guests[0].last('room').settings).toEqual({ undercover: 2, mrwhite: 1, clueSeconds: 45, discussSeconds: 120, endRule: 'last' })
+    guests[0].say({ t: 'settings', undercover: 0, discussSeconds: 30 })
+    host.say({ t: 'settings', undercover: 'many', mrwhite: -3, clueSeconds: 5, discussSeconds: 7, endRule: 'x' })
+    expect(host.last('room').settings).toEqual({ undercover: 2, mrwhite: 1, clueSeconds: 45, discussSeconds: 120, endRule: 'last' })
   })
 
   it('refuses to start with too few players or too many infiltrators for the group', () => {
@@ -320,7 +321,7 @@ describe('undercover rooms', () => {
     all.forEach(c => c.say({ t: 'uc', a: 'ready' }))
     expect(host.last('ustate').phase).toBe('clue')
     const turn = host.last('ustate').turnId
-    const notTurn = all.find(c => c.last('joined').id !== turn)
+    const notTurn = guests.find(c => c.last('joined').id !== turn) // never the host, who checks below that they saw no error
     notTurn.say({ t: 'uc', a: 'clue', text: 'hello' })
     expect(notTurn.last('error').message).toMatch(/not your turn/)
     expect(host.last('error')).toBeUndefined()
@@ -329,6 +330,8 @@ describe('undercover rooms', () => {
       const id = host.last('ustate').turnId
       all.find(c => c.last('joined').id === id).say({ t: 'uc', a: 'clue', text: `w${i}` })
     }
+    expect(host.last('ustate').phase).toBe('discuss') // then talk it over; everyone ready to vote ends it early
+    all.forEach(c => c.say({ t: 'uc', a: 'done' }))
     expect(host.last('ustate').phase).toBe('vote')
     const ids = all.map(c => c.last('joined').id)
     const victim = ids[2]
@@ -361,5 +364,18 @@ describe('undercover rooms', () => {
     await wait(600) // the room checks its timers four times a second
     expect(host.last('ustate').phase).toBe('clue')
     expect(all.length).toBe(3)
+  })
+
+  it('makes a recent infiltrator less likely to be picked again in the next games', () => {
+    let picks = 0
+    for (let game = 0; game < 40; game++) {
+      const { host, all } = setup(4)
+      const room = [...hub.rooms.values()][0]
+      const hostId = host.last('joined').id
+      room.roleHistory = { [hostId]: 3 } // the host was the Undercover in each of the last few games
+      host.say({ t: 'start' })
+      if (all[0].last('ustate').you.word === room.ug.words.undercover) picks++
+    }
+    expect(picks).toBeLessThan(10) // a fair 1 in 4 would be about 10 of 40; weighted it is about 1 in 22
   })
 })

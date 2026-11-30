@@ -1,13 +1,15 @@
 // Undercover: the word-deduction game. Pure rules, no sockets or timers: the hub calls act(), leave() and tick(now)
 // and sends each player view(id, now). Nobody can see another player's word or role until that player is out.
 //
-//   reveal -> clue (everyone in turn) -> vote (tie: one revote) -> [guess, if Mr. White went out] -> result -> clue ...
+//   reveal -> clue (everyone in turn, a new random order each round) -> discuss -> vote (tie: one revote)
+//   -> [guess, if Mr. White went out] -> result -> clue ...
 //   ... until Civilians, the Undercover or Mr. White win. Phases end on a timer, or as soon as everyone has acted.
 import { WORD_PAIRS } from './words.js'
 
 export const MIN_PLAYERS = 3
 export const MAX_PLAYERS = 20
 export const CLUE_SECONDS = [20, 30, 45, 60]
+export const DISCUSS_SECONDS = [0, 30, 60, 90, 120, 180] // talking it over between the clues and the vote; 0 = straight to the vote
 export const END_RULES = ['parity', 'last'] // infiltrators win when civilians <= infiltrators, or when 1 civilian is left
 const REVEAL_MS = 30000
 const VOTE_MS = 60000
@@ -18,7 +20,7 @@ const MAX_CLUE = 30
 /** The most infiltrators (Undercover + Mr. White together) a group of n can have: at least twice as many players. */
 export const maxInfiltrators = n => Math.floor(n / 2)
 
-export const defaultSettings = () => ({ undercover: 1, mrwhite: 0, clueSeconds: 30, endRule: 'parity' })
+export const defaultSettings = () => ({ undercover: 1, mrwhite: 0, clueSeconds: 30, discussSeconds: 60, endRule: 'parity' })
 
 /** Checks the role counts against the number of players. Returns { ok, error }. */
 export function validateSettings(n, s) {
@@ -31,6 +33,7 @@ export function validateSettings(n, s) {
     return { ok: false, error: `With ${n} players you can have at most ${maxInfiltrators(n)} Undercover and Mr. White together.` }
   }
   if (!CLUE_SECONDS.includes(s.clueSeconds)) return { ok: false, error: 'Pick a clue time from the list.' }
+  if (s.discussSeconds !== undefined && !DISCUSS_SECONDS.includes(s.discussSeconds)) return { ok: false, error: 'Pick a discussion time from the list.' }
   if (!END_RULES.includes(s.endRule)) return { ok: false, error: 'Unknown end rule.' }
   return { ok: true }
 }
@@ -42,20 +45,53 @@ export const normalize = s =>
 const cleanText = (raw, max) => String(raw ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) // eslint-disable-line no-control-regex
 
 /**
- * @param {{ players: Array<{id: string, name: string}>, settings: object, random?: () => number, now?: number, pair?: [string, string] }} opts
+ * Picks `count` seats for the infiltrator roles. Without a history every seat is equally likely. With one, a player
+ * who was recently an infiltrator is less likely to be picked again, but never ruled out, so nobody can work out
+ * they must be a civilian this time.
+ * @param {number[]} recent how often each seat was an infiltrator lately (see nextRoleHistory)
  */
-export function createUndercover({ players, settings, random = Math.random, now = 0, pair }) {
+export function pickInfiltrators(recent, count, random) {
+  const pool = shuffled(recent.map((r, i) => ({ i, w: 1 / (1 + 2 * Math.max(0, r || 0)) })), random)
+  const picked = []
+  while (picked.length < count && pool.length) {
+    let roll = random() * pool.reduce((sum, p) => sum + p.w, 0)
+    let k = 0
+    while (k < pool.length - 1 && roll >= pool[k].w) roll -= pool[k++].w
+    picked.push(pool.splice(k, 1)[0].i)
+  }
+  return picked
+}
+
+/** The role history after a game: older games count for half as much each time, and infiltrators add one. */
+export function nextRoleHistory(history, seats) {
+  const next = {}
+  for (const [id, v] of Object.entries(history || {})) if (v / 2 >= 0.05) next[id] = v / 2
+  for (const p of seats) if (p.role !== 'civilian') next[p.id] = (next[p.id] || 0) + 1
+  return next
+}
+
+/** Shuffles a copy of `list`. */
+function shuffled(list, random) {
+  const a = list.slice()
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+/**
+ * @param {{ players: Array<{id: string, name: string}>, settings: object, random?: () => number, now?: number, pair?: [string, string], history?: Record<string, number> }} opts
+ */
+export function createUndercover({ players, settings, random = Math.random, now = 0, pair, history = {} }) {
   const check = validateSettings(players.length, settings)
   if (!check.ok) throw new RangeError(check.error)
   const clueMs = settings.clueSeconds * 1000
+  const discussMs = (settings.discussSeconds ?? 0) * 1000
 
-  // Roles: shuffle the seats, give the first x Undercover and the next y Mr. White.
+  // Roles: pick the infiltrators (less often someone who just was one), the first x Undercover and the rest Mr. White.
   const seats = players.map(p => ({ id: p.id, name: p.name, role: 'civilian', alive: true, left: false }))
-  const order = seats.map((_, i) => i)
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]]
-  }
+  const order = shuffled(pickInfiltrators(seats.map(p => history[p.id] || 0), settings.undercover + settings.mrwhite, random), random)
   order.slice(0, settings.undercover).forEach(i => { seats[i].role = 'undercover' })
   order.slice(settings.undercover, settings.undercover + settings.mrwhite).forEach(i => { seats[i].role = 'mrwhite' })
 
@@ -65,11 +101,12 @@ export function createUndercover({ players, settings, random = Math.random, now 
   const by = new Map(seats.map(p => [p.id, p]))
 
   const g = {
-    phase: 'reveal', // 'reveal' | 'clue' | 'vote' | 'guess' | 'result' | 'over'
+    phase: 'reveal', // 'reveal' | 'clue' | 'discuss' | 'vote' | 'guess' | 'result' | 'over'
     round: 1,
     deadline: now + REVEAL_MS,
     dirty: true,
     ready: new Set(),
+    done: new Set(), // players who have finished discussing and want to vote
     turnOrder: [],
     turn: 0,
     clues: [], // this round: { id, text }
@@ -117,12 +154,25 @@ export function createUndercover({ players, settings, random = Math.random, now 
   function startClues(t) {
     g.phase = 'clue'
     g.clues = []
-    const live = alive()
-    const start = (g.round - 1) % live.length
-    g.turnOrder = [...live.slice(start), ...live.slice(0, start)].map(p => p.id)
+    // A new random speaking order every round. Mr. White never speaks first: with no word, they could not.
+    const live = shuffled(alive(), random)
+    if (live.length > 1 && live[0].role === 'mrwhite') {
+      const swap = 1 + Math.floor(random() * (live.length - 1))
+      ;[live[0], live[swap]] = [live[swap], live[0]]
+    }
+    g.turnOrder = live.map(p => p.id)
     g.turn = 0
     g.deadline = t + clueMs
     g.dirty = true
+  }
+
+  function startDiscussion(t) {
+    if (!discussMs) return startVote(t)
+    g.phase = 'discuss'
+    g.done = new Set()
+    g.deadline = t + discussMs
+    g.dirty = true
+    return undefined
   }
 
   function startVote(t, candidates = null) {
@@ -167,7 +217,7 @@ export function createUndercover({ players, settings, random = Math.random, now 
   function nextTurn(t) {
     do g.turn++
     while (g.turn < g.turnOrder.length && !by.get(g.turnOrder[g.turn]).alive)
-    if (g.turn >= g.turnOrder.length) startVote(t)
+    if (g.turn >= g.turnOrder.length) startDiscussion(t)
     else g.deadline = t + clueMs
     g.dirty = true
   }
@@ -211,6 +261,12 @@ export function createUndercover({ players, settings, random = Math.random, now 
           nextTurn(t)
           return undefined
         }
+        case 'done':
+          if (g.phase !== 'discuss' || !me.alive) return undefined
+          g.done.add(id)
+          g.dirty = true
+          if (alive().every(p => g.done.has(p.id))) startVote(t)
+          return undefined
         case 'vote': {
           if (g.phase !== 'vote' || !me.alive) return { error: 'You cannot vote now.' }
           const target = by.get(msg.target)
@@ -246,6 +302,7 @@ export function createUndercover({ players, settings, random = Math.random, now 
       p.alive = false
       g.votes.delete(id)
       g.ready.delete(id)
+      g.done.delete(id)
       g.dirty = true
       if (g.phase === 'over') return
       if (g.phase === 'guess' && g.guessFor === id) return failGuess(t) // Mr. White left while guessing
@@ -253,6 +310,7 @@ export function createUndercover({ players, settings, random = Math.random, now 
       if (checkWin()) return
       if (g.phase === 'reveal' && alive().every(q => g.ready.has(q.id))) startClues(t)
       else if (g.phase === 'clue' && g.turnOrder[g.turn] === id) nextTurn(t)
+      else if (g.phase === 'discuss' && alive().every(q => g.done.has(q.id))) startVote(t)
       else if (g.phase === 'vote' && allVoted()) resolveVote(t)
     },
 
@@ -265,6 +323,7 @@ export function createUndercover({ players, settings, random = Math.random, now 
           g.clues.push({ id: g.turnOrder[g.turn], text: '(no clue)' })
           nextTurn(t)
           break
+        case 'discuss': startVote(t); break
         case 'vote': resolveVote(t); break
         case 'guess': failGuess(t); break
         case 'result':
@@ -294,13 +353,14 @@ export function createUndercover({ players, settings, random = Math.random, now 
         left: over ? 0 : Math.max(0, Math.ceil((g.deadline - t) / 1000)),
         you: {
           id, alive: me.alive, mrWhite: me.role === 'mrwhite', word: me.role === 'mrwhite' ? null : words[me.role],
-          ready: g.ready.has(id), vote: g.votes.get(id) ?? null, role: over ? me.role : undefined,
+          ready: g.ready.has(id), done: g.done.has(id), vote: g.votes.get(id) ?? null, role: over ? me.role : undefined,
         },
         players: seats.map(p => ({
           id: p.id, name: p.name, alive: p.alive, left: p.left,
           role: !p.alive || over ? p.role : undefined,
           voted: g.phase === 'vote' ? g.votes.has(p.id) : undefined,
           ready: g.phase === 'reveal' ? g.ready.has(p.id) : undefined,
+          done: g.phase === 'discuss' ? g.done.has(p.id) : undefined,
         })),
         turnId: g.phase === 'clue' ? g.turnOrder[g.turn] : null,
         rounds,
