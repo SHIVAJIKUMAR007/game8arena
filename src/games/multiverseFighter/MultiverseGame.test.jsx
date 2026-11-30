@@ -19,9 +19,11 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(stub)
   vi.stubGlobal('requestAnimationFrame', () => 1)
   vi.stubGlobal('cancelAnimationFrame', () => {})
+  vi.stubEnv('VITE_ADS_REWARD_UI_ENABLED', 'true')
 })
 afterEach(() => {
   cleanup()
+  vi.unstubAllEnvs()
   vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -80,6 +82,13 @@ describe('main menu', () => {
     mvStore.set(s => ({ ...s, lastDaily: Date.now() - DAILY_COOLDOWN_MS - 1000 }))
     render(<MultiverseGame />)
     expect(screen.getByRole('button', { name: /claim daily reward/i })).toBeTruthy()
+  })
+
+  it('hides the free-coins ad button unless VITE_ADS_REWARD_UI_ENABLED is true', () => {
+    vi.stubEnv('VITE_ADS_REWARD_UI_ENABLED', 'false')
+    render(<MultiverseGame />)
+    expect(screen.queryByRole('button', { name: /free coins/i })).toBeNull()
+    expect(screen.getByRole('button', { name: /daily reward/i })).toBeTruthy()
   })
 
   it('gives 25 coins after a 3-second ad, and cleans up its timer if you leave early', () => {

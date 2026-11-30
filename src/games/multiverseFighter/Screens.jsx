@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BeltBar, FighterPreview, Icon, Portrait, Silhouettes, TopBar, VsMark } from './ui'
 import { MAX_UPGRADE, ROSTER, fighterById, upgradeCost } from './roster'
+import { adRewardUiEnabled } from '../../platform/ads'
 import { AD_REWARD, AD_SECONDS, DAILY_REWARD, aiProfile, buyFighter, buyUpgrade, claimDaily, addCoins, dailyRemaining, isUnlocked, selectFighter, updateMv, upgradesOf, useMv } from './store'
 
 const fmtWait = ms => {
@@ -86,12 +87,14 @@ export function MainMenu({ onVs, onOnline, onFighters }) {
           <span>Daily reward</span>
           {wait > 0 ? <small>{fmtWait(wait)}</small> : <em className="mvf-ping">Ready</em>}
         </button>
-        <button type="button" className="mvf-card-btn" onClick={watchAd} disabled={ad > 0} aria-label={`Free coins: watch a short ad for ${AD_REWARD} coins`}>
-          <span className="mvf-ad">AD</span>
-          <Icon name="coin" className="mvf-card-icon" />
-          <span>Free coins</span>
-          {ad ? <small>{ad}s</small> : null}
-        </button>
+        {adRewardUiEnabled() ? (
+          <button type="button" className="mvf-card-btn" onClick={watchAd} disabled={ad > 0} aria-label={`Free coins: watch a short ad for ${AD_REWARD} coins`}>
+            <span className="mvf-ad">AD</span>
+            <Icon name="coin" className="mvf-card-icon" />
+            <span>Free coins</span>
+            {ad ? <small>{ad}s</small> : null}
+          </button>
+        ) : null}
       </div>
       <button type="button" className="mvf-btn blue mvf-fighters" onClick={onFighters}>
         <Icon name="star" /> Fighters
