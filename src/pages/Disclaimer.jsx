@@ -32,9 +32,16 @@ export default function Disclaimer() {
         to their owners, and mentioning them doesn’t mean they endorse us or that we’re affiliated with them.
       </p>
 
-      <h2>Ads and affiliate links</h2>
+      <h2>Saved progress and availability</h2>
       <p>
-        If ads appear on the site, Google AdSense provides them. An ad is not a recommendation from Game8Arena.
+        Your levels, scores and settings are stored in your own browser. Clearing site data or switching browsers or devices removes them,
+        and we can&apos;t restore them. Games are provided as they are, and a game may be changed or taken down without notice. Online
+        games need an internet connection and a working connection between players.
+      </p>
+
+      <h2>Ads</h2>
+      <p>
+        If ads appear on the site, Google AdSense provides them. An ad is not a recommendation from Game8Arena. The site has no affiliate links.
       </p>
 
       <h2>Links to other websites</h2>

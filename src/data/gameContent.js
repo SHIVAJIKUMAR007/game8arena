@@ -567,6 +567,7 @@ export const gameContent = {
       { q: 'What happens if a player leaves?', a: 'Their turn is skipped and their board stays on screen. If everyone else leaves, the last player wins.' },
       { q: 'Can I change my board after the game starts?', a: 'No. Boards lock when the host starts. Before that you can rearrange, shuffle or edit your board as often as you like.' },
       { q: 'Why did my room close?', a: 'The host closed their page or lost their connection, so the room ended. Start a new room and share the new code.' },
+      { q: 'Is there real money or are there prizes?', a: 'No. Bingo Royale is free and just for fun. There is no real money, no betting and no prizes. Winning a round only counts in the game.' },
     ],
   },
   tambola: {
@@ -584,7 +585,7 @@ export const gameContent = {
       'In a room, watch your ticket the moment a number is called. Numbers 1 to 9 are in the first column, 10 to 19 in the second, and so on, so you can find it fast.',
       'With more than one ticket, the same number can be on two of them. Cut it on every ticket that has it, or the timer will take you out.',
       'You only have to cut numbers that are on your ticket. Numbers that are not on it never cost you anything.',
-      'Prizes go in order: Early Five, then Line, then Full House. Press Claim as soon as your ticket completes the current prize, or press C. A false claim locks the button for a few seconds.',
+      'Patterns are claimed in order: Early Five, then Line, then Full House. Press Claim as soon as your ticket completes the current pattern, or press C. A false claim locks the button for a few seconds.',
       'If you are out, you can still watch the round. Other players keep playing until the Full House is claimed or only one player is left.',
       'Playing solo, say each number to yourself, then scan its column. Only mark a number once it has been called.',
     ],
@@ -593,10 +594,11 @@ export const gameContent = {
       { q: 'How do I play with friends?', a: 'Choose Play with friends, then Create a room and share the four letter code, or join a friend’s room with theirs. The host picks the settings and presses Start. Up to 10 players can join.' },
       { q: 'What happens if I do not cut a number in time?', a: 'You are out of the round. When a number on your ticket is called, you have a few seconds, set by the host, to tap it on every ticket that has it. If the timer runs out first, you can no longer mark or claim, but you can keep watching.' },
       { q: 'Do I have to cut numbers that are not on my ticket?', a: 'No. Only numbers that are on one of your tickets count. If a number is not on your ticket, there is nothing to do.' },
-      { q: 'How does the round end?', a: 'The round ends when someone claims the Full House, when only one player is left in it, or when all 90 numbers have been called. The player with the most prizes wins, and the last player standing wins if everyone else is out.' },
-      { q: 'What are Early Five, Line and Full House?', a: 'Early Five is any 5 numbers marked on one ticket. A Line is all 5 numbers in one row. A Full House is all 15 numbers on a ticket. They are claimed in that order, and the first valid claim takes each prize.' },
-      { q: 'What if I claim by mistake?', a: 'A claim is checked against the numbers you actually marked. If your ticket does not complete the prize yet, you win nothing and the Claim button is locked for a few seconds.' },
+      { q: 'How does the round end?', a: 'The round ends when someone claims the Full House, when only one player is left in it, or when all 90 numbers have been called. The player with the most claimed patterns wins, and the last player standing wins if everyone else is out.' },
+      { q: 'What are Early Five, Line and Full House?', a: 'Early Five is any 5 numbers marked on one ticket. A Line is all 5 numbers in one row. A Full House is all 15 numbers on a ticket. They are claimed in that order, and the first valid claim takes each pattern.' },
+      { q: 'What if I claim by mistake?', a: 'A claim is checked against the numbers you actually marked. If your ticket does not complete the pattern yet, the claim does not count and the Claim button is locked for a few seconds.' },
       { q: 'Does the solo game save my progress?', a: 'Yes. Your level, stars, best score and fastest times are saved in your browser, so you carry on where you left off next time.' },
+      { q: 'Is there real money or are there prizes?', a: 'No. Tambola here is free and just for fun. There is no real money, no betting and no prizes. Claiming a pattern only counts in the game.' },
     ],
   },
   stickman: {
@@ -662,7 +664,7 @@ for (const [id, guide] of Object.entries(gameGuides)) gameContent[id].guide = gu
 // Shared selling points shown on every landing page.
 export const commonFeatures = [
   { icon: '🆓', title: 'Free, no sign-up', body: 'Play instantly in your browser. No download, no account needed.' },
-  { icon: '📱', title: 'Phone & desktop', body: 'Touch, mouse and keyboard controls. Install it as an app and play offline.' },
+  { icon: '📱', title: 'Phone & desktop', body: 'Touch, mouse and keyboard controls. You can add it to your home screen from your browser menu. Multiplayer games need an internet connection.' },
   { icon: '📅', title: 'Daily challenge', body: 'Three games, one level each, picked fresh every day for everyone. Keep your streak alive.' },
   { icon: '💾', title: 'Progress saved', body: 'Levels, stars and achievements are saved automatically on your device.' },
 ]

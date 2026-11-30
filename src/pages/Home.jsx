@@ -6,11 +6,13 @@ import { games } from "../data/games";
 import { allCategories, inCategory } from "../data/gameCategories";
 import Seo from "../seo/Seo";
 import { gameListSchema, organizationSchema, websiteSchema } from "../seo/schema";
-import { SITE_DESCRIPTION, landingPath } from "../seo/site";
+import { SITE_DESCRIPTION } from "../seo/site";
+import { DAILY_COUNT } from "../platform/daily";
 
 const categories = ["All", ...allCategories(games)];
 
 const PAGE_SIZE = 20;
+const count = (cat) => games.filter((g) => inCategory(g, cat)).length;
 
 export default function Home() {
   const [cat, setCat] = useState("All");
@@ -91,20 +93,25 @@ export default function Home() {
       <section className="home-about" aria-labelledby="home-about-h">
         <h2 id="home-about-h">Free puzzle games you can play in your browser</h2>
         <p>
-          Game8Arena is a collection of free online puzzle, logic and memory games. Every game runs right in your browser on phone, tablet or
-          desktop: no download and no account. Your levels, stars and achievements are saved on your device, and a daily challenge picks
-          three games for everyone to play each day.
+          Game8Arena is a small collection of {games.length} free browser games, run by one person. Most are single-player puzzles:{" "}
+          {count("Puzzle")} puzzle games such as Arrow Escape, Box Escape and Pipe Connect, plus logic games like Sudoku, Minesweeper and
+          Code Breaker, a word game, a memory game and Solitaire. Nothing needs a download or an account, and every game works with touch
+          controls on a phone as well as a keyboard or mouse on a desktop.
         </p>
-        <ul className="home-links">
-          {games.map((g) => (
-            <li key={g.id}>
-              <Link to={landingPath(g.id)}>
-                {g.emoji} <b>{g.title}</b>
-              </Link>{" "}
-              — {g.description}
-            </li>
-          ))}
-        </ul>
+        <p>
+          Most puzzle games have numbered levels that start easy and get harder gradually, with a limited number of lives, hints and undos
+          on each level. Levels are generated from a seed, so the daily challenge gives everyone the same board on the same day. It picks{" "}
+          {DAILY_COUNT} games each day, and finishing all of them extends your streak.
+        </p>
+        <p>
+          {count("Multiplayer")} games are made for playing with other people online, including Tic Tac Toe, Bingo Royale, Tambola, Mafia
+          Hunt and Undercover. They are for fun only and involve no money or prizes. Your progress, best scores and settings are saved in
+          your browser on your own device, so clearing site data or switching browsers starts you from scratch.
+        </p>
+        <p>
+          Not sure where to begin? Open a game&apos;s page for its rules, how its difficulty scales and strategy tips, or read the{" "}
+          <Link to="/blogs">blog guides</Link>. To learn who runs the site and how it is tested, see the <Link to="/about">about page</Link>.
+        </p>
       </section>
     </>
   );

@@ -4,7 +4,7 @@ export const config = {
   hints: 3,
   undos: 10,
   daily: true,
-  dailyLevel: 15, // 6×6, two drains, bolted pieces
+  dailyLevel: 15, // 7×7, three drains, bolted pieces (see paramsFor in logic.js)
 
   tutorial: [
     { icon: '🚰', title: 'Get the water flowing', body: 'Water comes from the brass tap. Turn pipe pieces so it can flow all the way to every drain.' },

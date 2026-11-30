@@ -136,6 +136,7 @@ export const gameGuides = {
       heading: 'Par and pushes',
       body: [
         'Par is the fewest pushes a level can be solved in, so every push counts toward it. A hint shows the next push on a shortest solution, which makes it a fair way to find out how close your own plan was.',
+        'To give par a scale, here are the values the level generator produces for campaign levels: level 1 is a 6×6 room with one crate and a par of 3 pushes, level 3 is 7×7 with two crates and a par of 9, level 5 is 8×7 with three crates and a par of 14, and level 8 is 9×8 with four crates and a par of 21. These come from running the generator, not from a play session.',
         'You have 3 hints and 15 undos on each level. Undo is generous because a good plan often means trying a push and taking it back when the crate ends up in the wrong place.',
       ],
     },
@@ -184,6 +185,7 @@ export const gameGuides = {
       heading: 'Levels from easy to hard',
       body: [
         'The levels are drawn from a library of layouts that were found by a search program and sorted from easy to hard. Early levels are quick. Later ones fill the lot with long trucks that can only slide in one lane, and you have to clear a chain of blockers in the right order.',
+        'The pars show the climb. Level 1 has a par of 3 moves, level 5 has 4, level 10 has 6, level 15 has 8 and level 20 has 10. By level 30 the lot holds 13 cars and par is 15. These figures come from the level library and the game solver, not from a play session.',
         'There are at least 50 levels, since one achievement is for clearing level 50.',
       ],
     },
