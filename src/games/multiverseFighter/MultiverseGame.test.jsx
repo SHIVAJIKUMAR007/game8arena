@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { settingsStore } from '../../platform/settings'
+import { registerAdProvider } from '../../platform/ads'
 import MultiverseGame from './MultiverseGame'
 import { ResultScreen } from './Screens'
 import { createRoom, joinRoom } from './netcode'
@@ -23,6 +24,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  registerAdProvider(null)
   vi.unstubAllEnvs()
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -91,19 +93,35 @@ describe('main menu', () => {
     expect(screen.getByRole('button', { name: /daily reward/i })).toBeTruthy()
   })
 
-  it('gives 25 coins after a 3-second ad, and cleans up its timer if you leave early', () => {
-    vi.useFakeTimers()
-    const { unmount } = render(<MultiverseGame />)
-    click(/free coins/i)
-    expect(screen.getByRole('dialog', { name: /ad playing/i })).toBeTruthy()
-    act(() => vi.advanceTimersByTime(2000))
+  it('never pays free coins without a real ad network', async () => {
+    render(<MultiverseGame />)
+    await act(async () => click(/free coins/i))
     expect(coins()).toBe(65)
-    act(() => vi.advanceTimersByTime(1100))
-    expect(coins()).toBe(90)
     expect(screen.queryByRole('dialog')).toBeNull()
-    click(/free coins/i)
+    expect(screen.getByRole('status').textContent).toMatch(/no ad is available/i)
+  })
+
+  it('pays 25 coins only when the rewarded ad reports it was watched', async () => {
+    let finish
+    registerAdProvider({ showRewarded: () => new Promise(r => { finish = r }) })
+    render(<MultiverseGame />)
+    await act(async () => click(/free coins/i))
+    expect(screen.getByRole('button', { name: /free coins/i }).disabled).toBe(true)
+    await act(async () => finish(false))
+    expect(coins()).toBe(65)
+    await act(async () => click(/free coins/i))
+    await act(async () => finish(true))
+    expect(coins()).toBe(90)
+    expect(screen.getByRole('button', { name: /free coins/i }).disabled).toBe(false)
+  })
+
+  it('still pays for a watched ad if the menu closes while it plays', async () => {
+    let finish
+    registerAdProvider({ showRewarded: () => new Promise(r => { finish = r }) })
+    const { unmount } = render(<MultiverseGame />)
+    await act(async () => click(/free coins/i))
     unmount()
-    expect(() => vi.advanceTimersByTime(5000)).not.toThrow()
+    await act(async () => finish(true))
     expect(mvStore.get().coins).toBe(90)
   })
 })

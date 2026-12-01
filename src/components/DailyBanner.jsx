@@ -23,7 +23,7 @@ export default function DailyBanner() {
         const game = games.find(g => g.id === id)
         const isDone = done.includes(id)
         return (
-          <Link key={id} to={`/play/${id}?mode=daily`} className={`daily-row${isDone ? ' done' : ''}`}>
+          <Link key={id} to={`/play/${id}?mode=daily`} data-google-vignette="false" className={`daily-row${isDone ? ' done' : ''}`}>
             <span className="daily-game">{game.emoji} <b>{game.title}</b></span>
             <span className="daily-status">{isDone ? '✓ Done' : 'Play now →'}</span>
           </Link>

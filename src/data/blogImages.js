@@ -47,6 +47,9 @@ const toImage = key => {
   }
 }
 
+/** One game's screenshot as an image block, for a body block that names its game: `{ type: 'image', screen: 'memory' }`. */
+export const screenshot = key => (screens[key] ? toImage(key) : undefined)
+
 /** Every file name this module can serve; the test suite compares it with the folder contents. */
 export const screenshotFiles = Object.values(screens).map(([file]) => file)
 

@@ -12,7 +12,7 @@
 //   - `keyword` (the main search query) appears in the title, the H1 and the first paragraph
 //   - every post has an FAQ answering the follow-up questions people search for
 // Any game linked from a post\'s body gets a "From the blog" link back on that game\'s page.
-import { blogImages, screenshotsForPost } from './blogImages'
+import { blogImages, screenshot, screenshotsForPost } from './blogImages'
 import { seoBlogPosts } from './seoBlogPosts'
 import { seoBlogPostsMore } from './seoBlogPostsMore'
 import { seoBlogPostsThird } from './seoBlogPostsThird'
@@ -21,12 +21,14 @@ import { seoBlogPostsFreshGames } from './seoBlogPostsFreshGames.js'
 import { seoBlogPostsTambolaOptions } from './seoBlogPostsTambolaOptions.js'
 
 // Gives every post its own game's screenshots. Image blocks in the body are replaced in order, and a screenshot is
-// never repeated within one post (a game with a single screenshot shows it once, as the cover).
+// never repeated within one post (a game with a single screenshot shows it once, as the cover). A block that names a
+// game, `{ type: "image", screen: "memory" }`, shows that game's screenshot instead and leaves the order alone.
 function withScreenshots(post) {
   const images = (screenshotsForPost(post) || post.images || []).filter((img, i, all) => all.findIndex(o => o.url === img.url) === i);
   let next = 0;
   const body = post.body.flatMap((block) => {
     if (block?.type !== "image") return block == null ? [] : [block];
+    if (block.screen) return [screenshot(block.screen)].filter(Boolean);
     const image = images[next++];
     return image ? [image] : [];
   });
@@ -41,10 +43,10 @@ export const blogPosts = [
     metaTitle: "How to Solve Sudoku: A Beginner\'s Guide",
     metaDescription: "Learn how to solve Sudoku step by step. Understand the rules, rows, columns, boxes and simple strategies to complete your first puzzle.",
     date: "2026-11-18",
-    updated: "2026-11-18",
+    updated: "2026-12-01",
     category: "Guides",
     tags: ["How to solve Sudoku", "Sudoku for beginners", "Sudoku rules", "Easy Sudoku online", "Puzzle games"],
-    excerpt: "The Sudoku rules, a step-by-step way to fill your first grid, and the three techniques that solve most easy puzzles.",
+    excerpt: "The Sudoku rules, a step-by-step way to fill your first grid, two worked examples and the techniques that solve most easy puzzles.",
     images: blogImages("sudoku"),
     body: [
       "Learning how to solve Sudoku is easier than it looks. The puzzle has no arithmetic in it. You find the answer by noticing what is already on the grid and ruling out what cannot go in each empty cell. This guide takes you through the rules and a method you can use on your first puzzle.",
@@ -68,6 +70,16 @@ export const blogPosts = [
       "A hidden single is a digit that fits in only one cell of a row, column or box, even if that cell could also take other digits. If the 5 has just one place left in a box, put it there.",
       "## Scanning",
       "Scanning means working through the grid on purpose: pick a digit, look at where it already appears, and see where it still can go. Most beginners find this habit solves more cells than any clever trick.",
+      "## Worked example: a hidden single in a box",
+      "Take the top-left box: rows 1 to 3, columns 1 to 3. Say it still needs a 5, and four of its cells are empty: row 1 column 2, row 2 column 3, row 3 column 1 and row 3 column 2.",
+      "Now look outside the box. Row 1 already has a 5 out in column 7, so row 1 column 2 can't take one. Row 2 has a 5 in column 5, which rules out row 2 column 3. Column 1 has a 5 down in row 8, which rules out row 3 column 1. One cell is left, row 3 column 2, so the 5 goes there.",
+      "Notice that you never worked out what the other three cells hold. You only asked where one digit could go. That question is the hidden single, and it is the move you will make most often on an easy grid.",
+      "## Worked example: a naked single in a cell",
+      "This time start from a cell instead of a digit. Pick the empty cell in the centre of the grid, row 5 column 5. Its row already contains 1, 2, 4 and 7. Its column contains 3, 8 and 9. Its box contains a 6, along with digits you have already counted.",
+      "Put those together and the cell can't be 1, 2, 3, 4, 6, 7, 8 or 9. Only 5 is left, so write it in. Each placement like this removes a candidate from up to 20 other cells, the ones that share its row, column or box, so check those next.",
+      "## How to keep track of candidates",
+      "On an easy puzzle you can hold most of this in your head. On harder grids, write the possible digits small in the corner of each empty cell, and cross one out every time a placement rules it out. A cell that drops to one candidate is a naked single.",
+      "If you play on paper, use a pencil, since the marks change all the time. The Game8Arena grid has no pencil-mark mode, so it gives you two other aids. Tap a placed digit and every copy of it lights up across the board, which makes scanning for one digit much faster. And once all nine copies of a digit are on the board, its key on the number pad dims, so you can stop looking for it.",
       "## Mistakes beginners make",
       [
         "Guessing too early. A wrong guess can run for ten moves before it shows up as a contradiction, and by then it is hard to find. Look for a logical placement first.",
@@ -82,8 +94,16 @@ export const blogPosts = [
         "Hard: fewer givens and longer chains of reasoning, often with techniques beyond singles.",
       ],
       "Labels differ from one puzzle provider to the next, so treat them as a rough guide.",
+      "## How Sudoku works on Game8Arena",
+      "Every puzzle is generated with exactly one solution, and the game checks it before you see it. That means a correct next move always exists, and you can always find it by logic.",
+      "Difficulty is set by how many digits you start with. Level 1 gives you 36 of the 81 cells. Each level removes a few more, down to 24 on the hardest puzzles. With fewer givens, the scanning from Step 1 runs out sooner and you lean on hidden and naked singles.",
+      "### Lives, hints and undo",
+      "You get 3 lives, 3 hints and 3 undos on every puzzle. A wrong digit is rejected straight away and costs a life. Lose all three and the level restarts. Your stars depend on how many lives you lost.",
+      "A hint fills in the easiest cell left on the board. Before you move on, work out which rule placed it: was it the only spot for that digit in a box, or the only digit left for that cell? Once you can name the rule, you can find the next one yourself.",
+      "### The daily Sudoku",
+      "Each day the site picks 3 games for its daily challenge. On days when Sudoku is one of them, its daily is a level 8 puzzle, and everyone gets the same grid. That puts it a few levels past the start, with fewer givens than level 1, so it is a good check on whether the steps above have become habit.",
       "## Practise Sudoku online for free",
-      "The quickest way to get good is to solve a few puzzles. Start with an easy grid, use the steps above and move up when it stops feeling tight. You can [play free online Sudoku on Game8Arena](/games/sudoku) with no account. If you want to speed up on any puzzle, read [7 habits that make you better at puzzle games](/blogs/best-free-online-puzzle-games).",
+      "The quickest way to get good is to solve a few puzzles. Start with an easy grid, use the steps above and move up when it stops feeling tight. You can [play free online Sudoku on Game8Arena](/games/sudoku) with no account. If you want to speed up on any puzzle, read [7 habits that make you better at puzzle games](/blogs/best-free-online-puzzle-games#7-habits-that-make-you-better-at-puzzle-games).",
     ],
     faq: [
       { q: "Is Sudoku a math game?", a: "No. It uses numbers, but you never add or multiply anything. It is a logic puzzle." },
@@ -99,6 +119,10 @@ export const blogPosts = [
       {
         q: "How many numbers are in a standard Sudoku puzzle?",
         a: "The grid has 81 cells in nine rows and nine columns, and the solution uses the digits 1 to 9.",
+      },
+      {
+        q: "Is there a daily Sudoku on Game8Arena?",
+        a: "On days when Sudoku is one of the 3 daily games, yes. The daily is a level 8 puzzle and everyone gets the same grid that day.",
       },
     ],
   },
@@ -260,7 +284,7 @@ export const blogPosts = [
       "If two clues seem to conflict, compare your notes with the feedback again. One result may have been interpreted as a specific color when it only gave you a total. Starting from the first guess can help you find where the reasoning went off track.",
       "## Play Code Breaker online",
       "Game8Arena’s [Code Breaker game](/games/code) uses the same basic deduction: guess a color sequence and use exact and close clues to narrow it down. The code length and color palette grow with the level, and later levels allow colors to repeat. The game also shows how many possible codes remain after your clues, so you can see whether each guess is narrowing the search.",
-      "Start with the first level, read the repeat rule on the board, and keep each guess tied to a question you want answered. If you enjoy other deduction puzzles, try [free online puzzle games](/blogs/best-free-online-puzzle-games) or read [7 habits that make you better at puzzle games](/blogs/best-free-online-puzzle-games).",
+      "Start with the first level, read the repeat rule on the board, and keep each guess tied to a question you want answered. If you enjoy other deduction puzzles, try [free online puzzle games](/blogs/best-free-online-puzzle-games) or read [7 habits that make you better at puzzle games](/blogs/best-free-online-puzzle-games#7-habits-that-make-you-better-at-puzzle-games).",
     ],
     faq: [
       {
@@ -297,13 +321,13 @@ export const blogPosts = [
     metaDescription:
       "The best free online puzzle games you can play instantly in your browser: Sudoku, logic puzzles, memory games and more, with no download or account.",
     date: "2026-11-17",
-    updated: "2026-11-17",
+    updated: "2026-12-01",
     category: "Guides",
     tags: ["Free online puzzle games", "Puzzle games no download", "Free browser games", "Brain games", "Logic puzzles"],
-    excerpt: "Ten kinds of free online puzzle games you can play in your browser, from Sudoku and memory games to box-pushing and code-breaking puzzles.",
+    excerpt: "Ten kinds of free online puzzle games you can play in your browser, the hardest ones for adults, memory games, and 7 habits that make you better at all of them.",
     images: blogImages("casual"),
     body: [
-      "Free online puzzle games let you take a break and give your brain a workout without installing an app or creating an account. You open a page, and you are playing within seconds. This list covers 10 kinds of puzzle, from number grids to memory tests, and each one links to a free game you can try right now.",
+      "Free online puzzle games let you take a break and give your brain a workout without installing an app or creating an account. You open a page, and you are playing within seconds. This list covers 10 kinds of puzzle, from number grids to memory tests, and each one links to a free game you can try right now. After the list come 7 habits that help with all of them.",
       "## 1. Sudoku",
       "Fill a 9×9 grid so that every row, column and 3×3 box contains the digits 1 to 9 exactly once. It is a good first pick if you like working things out step by step. [Play Sudoku](/games/sudoku).",
       "## 2. Arrow Escape",
@@ -321,9 +345,26 @@ export const blogPosts = [
       "## 8. Colour connection puzzles",
       "Draw lines between matching dots until the whole grid is filled. Paths cannot cross, so a route that looks fine early on can leave no room for the last pair. [Play Color Connect](/games/connect).",
       "## 9. Pipe connection puzzles",
-      "Rotate the tiles until water can flow through the whole network. Spatial thinkers tend to enjoy these, and there is no timer to beat. [Play Pipe Connect](/games/pipe).",
+      "Rotate the tiles until water can flow from the tap to every drain. This one is timed: the clock starts on your first turn, and if it runs out you lose a life and the clock refills halfway. Some pieces are bolted in place, so plan around them. [Play Pipe Connect](/games/pipe).",
       "## 10. Code-breaking games",
       "A hidden code, a limited number of guesses and a clue after each one. Every guess you make should fit all the clues so far, which is where the deduction comes in. [Play Code Breaker](/games/code).",
+      "## Brain games for adults who want a harder puzzle",
+      "Most of the games above start gently, but several get properly hard once you are past the early levels. If you want a puzzle that still makes you stop and think, these are the ones to push on with.",
+      { type: "image", screen: "codebreaker" },
+      [
+        "[Sudoku](/games/sudoku) starts with 36 given digits at level 1 and removes them until the hardest grids show only 24.",
+        "[Minesweeper](/games/minesweeper) grows from a 6×6 board with 4 mines to a 16×20 board with 61 mines at level 60. From level 7 some moves need you to compare two numbers, and from level 30 a few need a longer chain of reasoning.",
+        "[Code Breaker](/games/code) moves from a 3-peg code with 4 colours to 5 pegs and 7 colours at level 16, with 8 colours from level 23. From level 10 a colour can appear more than once, which takes 6 colours and 4 pegs from 360 possible codes to 1,296.",
+        "[Find God](/games/god) grows from a 5×5 board at levels 1 and 2 to 9×9 realms from level 15.",
+        "[Solitaire](/games/solitaire) in draw-three mode is the hard version of Klondike. Every deal is checked by a solver, so it can be won, but later levels bury the low cards deeper.",
+      ],
+      "Sudoku, Find God and the Minesweeper levels are checked before you get them, so they can be finished by logic alone. When you feel stuck on one of those, there is always a move you can prove. These are games, though, not a medical or training tool, and no game here claims to improve your memory or keep your brain young.",
+      "## Memory games you can play in the browser",
+      "Game8Arena has one dedicated memory game, [Memory Sequence](/games/memory). Coloured pads light up and play a note in turn, and you repeat the order. Each round adds one step.",
+      { type: "image", screen: "memory" },
+      "The levels grow on a fixed plan. Level 1 has four pads and a 5-step target. You get six pads from level 4 and nine from level 9. The target rises by one each level until it reaches 24 steps at level 20. Playback starts at about half a second per step and speeds up by 20 milliseconds each level, until it levels off at 190 milliseconds. From level 12 the pads also swap places after every round.",
+      "You don't have to rely on sight. Each pad has its own note, and you can play with the sound off because the pads still light up. On a keyboard, keys 1 to 9 tap the pads in reading order.",
+      "Two other games lean on memory in a different way. In Code Breaker you hold several clues in mind at once and check each new guess against all of them. In Word Guess, the grey letters stay marked on the keyboard, but you still have to remember which letters can repeat and where the yellow ones can't go.",
       "## Why play puzzle games in your browser?",
       [
         "There is nothing to install or update",
@@ -331,8 +372,25 @@ export const blogPosts = [
         "Most have levels that scale from easy to hard",
         "Sessions are short enough for a break",
       ],
+      "## 7 habits that make you better at puzzle games",
+      "The games above look different, but they reward the same few habits. Each habit below names a game where you can practise it.",
+      "### 1. Look at the whole board before you move",
+      "Your first move often decides how the level goes. In [Arrow Escape](/games/arrow), find every arrow with a clear path off the board before you tap anything, since hitting another arrow costs one of your three lives. In [Sudoku](/games/sudoku), take one digit at a time and check where it can still go. Most beginners solve more cells this way than with any trick.",
+      "### 2. Work back from the goal",
+      "Ask what has to happen last, then what has to happen just before it. In [Traffic Escape](/games/traffic), start with the cars that block the red car's lane, then the cars that block those. In [Box Escape](/games/box), decide where each crate has to end up before you push it. Crates can only be pushed, so a crate pushed into a corner stays there until you undo or restart.",
+      "### 3. Make only the moves you can prove",
+      "Logic puzzles punish guesses more than slow play. In [Minesweeper](/games/minesweeper), open a square only when the numbers around it show it cannot hold a mine. In Sudoku, write a digit only when it is the one place left for that digit in its row, column or box. When you can't prove anything, move to another part of the board and look again.",
+      "### 4. Keep room to move",
+      "Many puzzles go wrong when you run out of space. In [Merge Rush](/games/merge), a full board with no moves left costs one of your three lives, so a merge that keeps an open lane is often worth more than a bigger merge that blocks one. In [Color Connect](/games/connect), finish one colour before you start the next, because a half-drawn path can cut off the space a later pair needs. Undo there takes back a stroke, but the move still counts.",
+      "### 5. Make every guess test something",
+      "A guess should answer a question. In [Code Breaker](/games/code), each guess should fit every clue you already have, and the live counter shows how many codes still fit, so you can watch your guess cut that number down. In [Word Guess](/games/word), an early guess with five new letters tells you more than one that reuses letters you have already ruled out. Hard mode changes this: every green and yellow letter you find must appear in your next guesses.",
+      "### 6. Use hints to learn the next technique",
+      "A hint helps most when you work out why it is right. In Minesweeper, a hint points to a square the board can prove is safe, so look at which numbers prove it. In Merge Rush, a hint shows a good direction to slide, but it doesn't promise a merge. Once you understand a hint, you can solve that pattern yourself the next time it comes up.",
+      "### 7. Break long patterns into chunks",
+      "Long sequences are easier to hold in groups. In [Memory Sequence](/games/memory), split the pattern into chunks of three or four, like a phone number, and say the pad numbers in your head as they play. From level 12 the pads swap places after every round. Each pad keeps its own note when it moves, so the sound is a better guide than the position.",
+      "Try one habit at a time. The daily challenge picks 3 games each day and gives everyone the same boards, which makes it an easy place to practise.",
       "## Where to start",
-      "If you want a quick win, try Arrow Escape or Color Connect. If you like deduction, go for Sudoku or Code Breaker. Every game above is free on [Game8Arena](/) and saves your progress on your own device. For help choosing by mood, see [the best free casual games you can play in your browser](/blogs/best-free-casual-games-browser). If you get stuck, [7 habits that make you better at puzzle games](/blogs/best-free-online-puzzle-games) has practical tips.",
+      "If you want a quick win, try Arrow Escape or Color Connect. If you like deduction, go for Sudoku or Code Breaker. Every game above is free on [Game8Arena](/) and saves your progress on your own device. For help choosing by mood, see [the best free casual games you can play in your browser](/blogs/best-free-casual-games-browser). If you get stuck, go back to [the 7 habits above](#7-habits-that-make-you-better-at-puzzle-games) and pick the one that fits the game.",
     ],
     faq: [
       {
@@ -349,6 +407,14 @@ export const blogPosts = [
         a: "Easy Sudoku grids, simple memory games, Arrow Escape and Color Connect are good starting points.",
       },
       {
+        q: "How can I get better at puzzle games?",
+        a: "Look at the whole board before you move, work back from the goal and make only the moves you can prove. Use hints to learn why a move works, not just to get past a level.",
+      },
+      {
+        q: "What are good brain games for adults?",
+        a: "Pick games whose later levels get harder, such as Sudoku, Minesweeper, Code Breaker and Find God. They are games for fun and practice, not medical tools.",
+      },
+      {
         q: "Can I play online puzzle games on my phone?",
         a: "Yes. Most browser games work on phones as well as computers, though it is worth checking that a game supports your screen size.",
       },
@@ -362,24 +428,38 @@ export const blogPosts = [
     metaDescription:
       "The best free casual games to play in your browser, no download or sign-up. Pick by mood: quick logic, relaxing puzzles, memory or a daily challenge.",
     date: "2026-11-17",
-    updated: "2026-11-17",
+    updated: "2026-12-01",
     category: "Guides",
     tags: ["Casual games", "Browser games", "Free online games", "Puzzle games"],
-    excerpt: "The best free casual games you can start in seconds without a download or an account, sorted by the kind of break you need.",
+    excerpt: "The best free casual games you can start in seconds without a download or an account, sorted by the kind of break you need: quick logic, no timer, endless, cards, words or friends.",
     images: blogImages("casual", true),
     body: [
       "The best free casual games start in seconds and teach themselves in a few moves. They save your progress when you stop, so they fit the gaps in your day: a coffee break, a commute, five minutes before a meeting.",
       "Browser games are the easiest way to get that. There is nothing to install and nothing to update, and the same game works on your phone and your laptop. Here is how to pick one based on the kind of break you want, with a free game for each.",
       "## Quick logic games for a two-minute break",
-      "Pick something with short levels and a clear goal. [Arrow Escape](/games/arrow) asks you to slide arrows off the board in the right order. Each level takes under a minute, and the difficulty climbs slowly. [Traffic Escape](/games/traffic) is the classic rush-hour puzzle: move the cars until yours can get out.",
+      "Pick something with short levels and a clear goal. [Arrow Escape](/games/arrow) asks you to send arrows off the board in the right order. Hit another arrow and you lose one of three lives, and the difficulty climbs slowly from level to level. [Traffic Escape](/games/traffic) is the classic rush-hour puzzle: slide the cars and trucks until the red car can get out.",
+      "[Minesweeper](/games/minesweeper) also fits a short break if you start with the levels. Level 1 is a 6×6 board with four mines, your first click is always safe, and each level board is checked so you can finish it from the numbers without guessing. The classic Beginner, Intermediate and Expert boards are there too when you want the old version.",
       "## Relaxing puzzle games with no timer",
-      "Some puzzles reward a steady rhythm over speed. [Color Connect](/games/connect) has you draw pipes between matching dots until the grid is full. [Pipe Connect](/games/pipe) is about rotating tiles until the water runs through. Neither has a timer you need to beat, so you can play at your own pace.",
+      "Some puzzles reward a steady rhythm over speed, and none of these has a clock. [Color Connect](/games/connect) has you draw pipes between matching dots until every square of the grid is filled. It counts moves instead of time, and perfect play is one move per colour.",
+      "[Family Sort](/games/family) is a liquid sorting puzzle. Each glass bottle holds up to four layers of colour, and you pour until every bottle is empty or holds one colour. Every level is built so it can be solved, undo is free, and you can switch on colour symbols if you find some colours hard to tell apart.",
+      { type: "image", screen: "family" },
+      "If you do want a clock, [Pipe Connect](/games/pipe) is the timed one. You turn pipes so water reaches every drain, and when the time runs out you lose a life and the clock refills halfway.",
+      "## Games with no levels to finish",
+      "Some breaks suit a game you can drop in and out of. [Blocky Blitz](/games/blocky) deals three pieces at a time onto an 8×8 grid. Pieces never rotate, so the puzzle is finding where each shape fits. Fill a row or column and it clears. There is no timer, and the game only ends when nothing you hold fits anywhere. A hold slot lets you save one awkward piece for later.",
+      { type: "image", screen: "blocky" },
+      "[Bubble Surge](/games/bubbles) turns the bubble shooter inside out. The shooter sits in a hole in the middle of the field and turns all the way round, and a dotted guide shows where each shot will go, including two bounces. Match three of a colour to pop them. Go a few shots without a pop and a new layer of bubbles creeps in around you. A pop resets that warning.",
+      "## A card game you can always win",
+      "[Solitaire](/games/solitaire) here is classic Klondike. Before you get a deal, a solver has played it with every card known and found a win, so no deal is hopeless. Draw one is the relaxed version, where you can reach every card in the stock. Draw three is the classic challenge. Undo is free, which makes it a good game for trying one line of play and then another.",
+      "## A word game for your coffee break",
+      "[Word Guess](/games/word) gives you six tries to find a five-letter word, with green, yellow and grey tiles after each guess. You can play as many words as you like, and there is also a daily word that is the same for everyone. Turn on hard mode if you want every letter you find to count in your next guesses.",
+      "## Casual games to play with friends",
+      "Some breaks are better with company, and these need nothing more than a browser each. [Tic Tac Toe Online](/games/tictactoe) is a best-of-three match: one player creates a room and the other joins with a 4-letter code. [Bingo Royale](/games/bingo) is for 2 to 8 players, each arranging 1 to 25 on their own board. [Undercover](/games/undercover) is a word party game for friends on the same Wi-Fi. None of them involves money or prizes.",
       "## Deduction games for a real challenge",
       "[Sudoku](/games/sudoku) is the classic pure logic puzzle, and there is always another grid. [Code Breaker](/games/code) is a code-guessing game in the style of Mastermind: each guess gives you clues, and the fun is in using them well. [Find God](/games/god) is a logic hunt: work out which coloured realm a god is hiding in before your searches run out.",
       "## Memory games to train your recall",
-      "[Memory Sequence](/games/memory) plays a pattern of lights and notes and asks you to repeat it, adding one step each round. It is harder than it sounds once the sequence passes ten steps, and later levels shuffle the pads around.",
+      "[Memory Sequence](/games/memory) plays a pattern of lights and notes and asks you to repeat it, adding one step each round. It is harder than it sounds once the sequence passes ten steps, and later levels shuffle the pads around. You can play with the sound off, since the pads still light up, and on a keyboard the keys 1 to 9 tap the pads in reading order.",
       "## Planning games: merge and push puzzles",
-      "[Merge Rush](/games/merge) is a merge game: slide tiles, merge three of a kind and keep the board from filling up. [Box Escape](/games/box) is a crate-pushing puzzle where crates cannot be pulled, so one careless push can trap you. Both reward thinking two or three moves ahead.",
+      "[Merge Rush](/games/merge) is a merge game: slide tiles, merge three of a kind and keep the board from filling up. If it does fill with no moves left, you lose one of three lives and the three smallest tiles are cleared so you can carry on. [Box Escape](/games/box) is a crate-pushing puzzle where crates cannot be pulled, so one careless push can trap you. It has hints, undo and a par score for each level if you want to solve it in fewer moves. Both reward thinking two or three moves ahead.",
       "## What makes a good casual game?",
       [
         "It starts in seconds, with no download, sign-up or long intro",
@@ -388,7 +468,7 @@ export const blogPosts = [
         "Progress saves automatically, so you can leave at any time",
         "It works the same with touch, mouse and keyboard",
       ],
-      "Every game on [Game8Arena](/) follows those rules, and each one is free with no account. Progress saves on your own device. Most have a daily challenge and achievements if you want a reason to come back each day. Want to get better at them? Read our [7 habits that make you better at puzzle games](/blogs/best-free-online-puzzle-games), or browse the full list of [free online puzzle games](/blogs/best-free-online-puzzle-games).",
+      "Every game on [Game8Arena](/) follows those rules, and each one is free with no account. Progress saves on your own device. Most have a daily challenge and achievements if you want a reason to come back each day. Want to get better at them? Read our [7 habits that make you better at puzzle games](/blogs/best-free-online-puzzle-games#7-habits-that-make-you-better-at-puzzle-games), or browse the full list of [free online puzzle games](/blogs/best-free-online-puzzle-games).",
     ],
     faq: [
       {
@@ -403,6 +483,10 @@ export const blogPosts = [
       {
         q: "Do browser games save my progress?",
         a: "Our games save your progress automatically on your own device, so you can close the tab and pick up where you left off.",
+      },
+      {
+        q: "Which casual games have no timer?",
+        a: "Color Connect, Family Sort and Blocky Blitz have no clock, so you can play at your own pace. Pipe Connect is the timed one.",
       },
     ],
   },

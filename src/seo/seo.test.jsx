@@ -18,6 +18,7 @@ import { seoBlogPostsNewGames } from '../data/seoBlogPostsNewGames'
 import { seoBlogPostsFreshGames } from '../data/seoBlogPostsFreshGames'
 import { seoBlogPostsTambolaOptions } from '../data/seoBlogPostsTambolaOptions'
 import { gameCategories } from '../data/gameCategories'
+import { headingIds } from '../data/blogMeta'
 import { buildHead } from './head'
 import { playerRange } from './schema'
 import vercelConfig from '../../vercel.json'
@@ -190,6 +191,16 @@ describe('SEO', () => {
   })
 })
 
+describe('Ads', () => {
+  // AdSense documents data-google-vignette="false" for links that must not trigger a vignette ad.
+  it('keeps vignette ads off the links that open a game', () => {
+    const { container } = landing('sudoku')
+    const plays = [...container.querySelectorAll('a[href^="/play/"]')]
+    expect(plays.length).toBeGreaterThan(0)
+    for (const a of plays) expect(a.getAttribute('data-google-vignette'), a.textContent).toBe('false')
+  })
+})
+
 describe('Blog SEO', () => {
   it('new Game8Arena guides meet the long-form content requirements', () => {
     expect(seoBlogPosts).toHaveLength(19)
@@ -288,6 +299,19 @@ describe('Blog SEO', () => {
     }
     expect(vercelConfig.redirects).toContainEqual({ source: '/blog', destination: '/blogs', statusCode: 301 })
     expect(vercelConfig.redirects).toContainEqual({ source: '/blog/:path*', destination: '/blogs/:path*', statusCode: 301 })
+  })
+
+  it('links in post bodies point to live posts and existing headings', () => {
+    const flat = block => (typeof block === 'string' ? block : Array.isArray(block) ? block.map(flat).join(' ') : '')
+    for (const post of blogPosts) {
+      for (const [, href] of post.body.map(flat).join(' ').matchAll(/\]\(((?:\/blogs\/[^)#\s]+)?(?:#[^)\s]+)?)\)/g)) {
+        if (!href) continue
+        const [path, hash] = href.split('#')
+        const target = path ? blogPosts.find(p => `/blogs/${p.slug}` === path) : post
+        expect(target, `${post.slug}: ${href}`).toBeTruthy()
+        if (hash) expect(Object.values(headingIds(target)), `${post.slug}: ${href}`).toContain(hash)
+      }
+    }
   })
 
   it('keeps 45 useful blog posts and redirects consolidated URLs to live guides', () => {

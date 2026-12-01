@@ -50,7 +50,7 @@ export default function GameLanding() {
           <h1>{game.title}</h1>
           <p className="landing-tagline">{content.tagline}</p>
           <div className="landing-cta">
-            <Link to={playPath(id)} className="btn-play">▶ Play {game.title} free</Link>
+            <Link to={playPath(id)} data-google-vignette="false" className="btn-play">▶ Play {game.title} free</Link>
             <a href="#how-to-play" className="btn-ghost">How to play</a>
           </div>
           <p className="landing-meta">No download · No sign-up · Works on phone &amp; desktop</p>
@@ -137,7 +137,7 @@ export default function GameLanding() {
       )}
 
       <div className="landing-cta center">
-        <Link to={playPath(id)} className="btn-play">▶ Play {game.title} now</Link>
+        <Link to={playPath(id)} data-google-vignette="false" className="btn-play">▶ Play {game.title} now</Link>
       </div>
 
       <section className="landing-section" aria-labelledby="more-h">

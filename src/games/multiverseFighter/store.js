@@ -14,7 +14,6 @@ export const LOSS_REWARD = 10
 export const DAILY_REWARD = 50
 export const DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000
 export const AD_REWARD = 25
-export const AD_SECONDS = 3
 
 export const DEFAULT_SAVE = Object.freeze({
   v: SAVE_VERSION,

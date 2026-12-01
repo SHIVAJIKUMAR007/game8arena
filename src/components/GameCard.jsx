@@ -35,7 +35,7 @@ export default function GameCard({ game, index = 0 }) {
         </div>
       </Link>
       <div className="card-actions">
-        <Link to={playPath(game.id)} className="play" aria-label={`${started ? 'Continue' : 'Play'} ${game.title}`}>
+        <Link to={playPath(game.id)} data-google-vignette="false" className="play" aria-label={`${started ? 'Continue' : 'Play'} ${game.title}`}>
           ▶ {started ? 'Continue' : 'Play'}
         </Link>
         {plays > 0 ? <span className="card-plays">Played {plays}×</span> : <Link to={landingPath(game.id)} className="card-more">How to play</Link>}

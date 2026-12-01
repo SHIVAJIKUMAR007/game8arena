@@ -11,7 +11,7 @@ export default function PlayCta({ game, inline = false }) {
         <p className="play-cta-title">Play {game.title}</p>
         <p className="play-cta-text">{game.description}</p>
         <div className="play-cta-actions">
-          <Link to={playPath(game.id)} className="btn-play">
+          <Link to={playPath(game.id)} data-google-vignette="false" className="btn-play">
             Play {game.title}
           </Link>
           <Link to={landingPath(game.id)} className="btn-ghost">

@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BeltBar, FighterPreview, Icon, Portrait, Silhouettes, TopBar, VsMark } from './ui'
 import { MAX_UPGRADE, ROSTER, fighterById, upgradeCost } from './roster'
-import { adRewardUiEnabled } from '../../platform/ads'
-import { AD_REWARD, AD_SECONDS, DAILY_REWARD, aiProfile, buyFighter, buyUpgrade, claimDaily, addCoins, dailyRemaining, isUnlocked, selectFighter, updateMv, upgradesOf, useMv } from './store'
+import { adRewardUiEnabled, showRewardedAd } from '../../platform/ads'
+import { AD_REWARD, DAILY_REWARD, aiProfile, buyFighter, buyUpgrade, claimDaily, addCoins, dailyRemaining, isUnlocked, selectFighter, updateMv, upgradesOf, useMv } from './store'
 
 const fmtWait = ms => {
   const m = Math.ceil(ms / 60000)
@@ -27,14 +27,17 @@ export function MainMenu({ onVs, onOnline, onFighters }) {
   const save = useMv()
   const [open, setOpen] = useState(false)
   const [msg, setMsg] = useState('')
-  const [ad, setAd] = useState(0)
-  const adRef = useRef(0)
+  const [adBusy, setAdBusy] = useState(false)
+  const mounted = useRef(true)
   const msgRef = useRef(0)
   const wait = dailyRemaining(save, useClock(true))
 
-  useEffect(() => () => {
-    clearTimeout(adRef.current)
-    clearTimeout(msgRef.current)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      clearTimeout(msgRef.current)
+    }
   }, [])
 
   const say = useCallback(text => {
@@ -51,22 +54,16 @@ export function MainMenu({ onVs, onOnline, onFighters }) {
     } else say(`Daily reward comes back in ${fmtWait(r.remainingMs)}`)
   }
 
-  const watchAd = () => {
-    if (ad) return
-    let left = AD_SECONDS
-    setAd(left)
-    const tick = () => {
-      left--
-      if (left <= 0) {
-        setAd(0)
-        updateMv(s => addCoins(s, AD_REWARD))
-        say(`Thanks for watching: +${AD_REWARD} coins`)
-      } else {
-        setAd(left)
-        adRef.current = setTimeout(tick, 1000)
-      }
-    }
-    adRef.current = setTimeout(tick, 1000)
+  // Coins only come from a real rewarded ad. showRewardedAd() resolves false when no ad network is registered or the
+  // ad was skipped, so the button can never pay out without an ad behind it.
+  const watchAd = async () => {
+    if (adBusy) return
+    setAdBusy(true)
+    const ok = await showRewardedAd()
+    if (ok) updateMv(s => addCoins(s, AD_REWARD)) // a watched ad pays out even if the menu closed meanwhile
+    if (!mounted.current) return
+    setAdBusy(false)
+    say(ok ? `Thanks for watching: +${AD_REWARD} coins` : 'No ad is available right now. Try again later.')
   }
 
   return (
@@ -88,11 +85,11 @@ export function MainMenu({ onVs, onOnline, onFighters }) {
           {wait > 0 ? <small>{fmtWait(wait)}</small> : <em className="mvf-ping">Ready</em>}
         </button>
         {adRewardUiEnabled() ? (
-          <button type="button" className="mvf-card-btn" onClick={watchAd} disabled={ad > 0} aria-label={`Free coins: watch a short ad for ${AD_REWARD} coins`}>
+          <button type="button" className="mvf-card-btn" onClick={watchAd} disabled={adBusy} aria-busy={adBusy} aria-label={`Free coins: watch a short ad for ${AD_REWARD} coins`}>
             <span className="mvf-ad">AD</span>
             <Icon name="coin" className="mvf-card-icon" />
             <span>Free coins</span>
-            {ad ? <small>{ad}s</small> : null}
+            {adBusy ? <small>Loading…</small> : null}
           </button>
         ) : null}
       </div>
@@ -110,15 +107,6 @@ export function MainMenu({ onVs, onOnline, onFighters }) {
           Play
         </button>
       </div>
-      {ad ? (
-        <div className="mvf-overlay" role="dialog" aria-label="Ad playing">
-          <div className="mvf-modal">
-            <h3>Ad playing</h3>
-            <p>Your {AD_REWARD} coins arrive in {ad}…</p>
-            <div className="mvf-adbar"><i style={{ width: `${((AD_SECONDS - ad + 1) / AD_SECONDS) * 100}%` }} /></div>
-          </div>
-        </div>
-      ) : null}
       <p className="mvf-toast" role="status">{msg}</p>
     </div>
   )

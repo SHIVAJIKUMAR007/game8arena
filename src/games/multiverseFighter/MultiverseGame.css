@@ -246,8 +246,6 @@
 .mvf-modal h3 { margin: 0 0 0.5em; font-size: 1.6em; }
 .mvf-modal p { margin: 0 0 0.8em; font-size: 1.1em; font-weight: 600; }
 .mvf-modal-actions { display: flex; gap: 0.8em; justify-content: center; }
-.mvf-adbar { height: 0.7em; border-radius: 0.3em; background: #06242b; overflow: hidden; }
-.mvf-adbar i { display: block; height: 100%; background: #f39a22; transition: width 1s linear; }
 
 /* ── titles and select ── */
 .mvf-title { position: absolute; top: 4%; left: 4%; margin: 0; font-size: 2em; font-style: italic; text-transform: uppercase; letter-spacing: 0.02em; }

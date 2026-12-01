@@ -23,7 +23,7 @@ function Inline({ text }) {
     const [, label, href] = m
     parts.push(
       href.startsWith('/') ? (
-        <Link key={m.index} to={href}>{label}</Link>
+        <Link key={m.index} to={href} data-google-vignette={href.startsWith('/play/') ? 'false' : undefined}>{label}</Link>
       ) : (
         <a key={m.index} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
       )
