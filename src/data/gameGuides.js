@@ -198,6 +198,37 @@ export const gameGuides = {
     },
   ],
 
+  reaction: [
+    {
+      heading: 'What the test measures',
+      body: [
+        'Your reaction time here is the gap between the box turning green and your tap landing. It includes seeing the change, deciding to act, and moving a finger. The decision and the movement are yours. The rest comes from your screen, your browser and your input device, which together add a few tens of milliseconds.',
+        'The game gives each tap a label so a number means something: under 180 ms is exceptional, under 220 is very fast, under 270 is fast, under 330 is average, and anything slower is a sign to keep practising. These bands are for fun and are not a medical measure.',
+      ],
+    },
+    {
+      heading: 'How scoring works',
+      body: [
+        'Each match has five attempts. Your average counts every attempt, so a false start or a miss is not thrown away. Both add 1,500 ms to the sum. One early tap among five otherwise 250 ms taps raises your average from 250 to 500, so patience is worth more than a lucky tap.',
+        'A reaction under 100 ms is treated as a false start, because nobody can see a colour change and move a finger that fast. In a race, the lowest average wins. If two averages match, the lower best tap decides, and if those match as well the players share the place.',
+      ],
+    },
+    {
+      heading: 'Fair on every connection',
+      body: [
+        'Each device runs the random wait itself and starts its own clock the moment the box paints green, so lag between players never decides a race. The host checks every result for sense. A tap that reached the host before the wait could have ended is a false start, even if the device said otherwise.',
+        'Everyone gets the same wait on each attempt. While an attempt is live you only see a tick next to the other players, not their times, so you are not distracted by a number before your own tap. The board fills in once everyone has answered or the attempt times out.',
+      ],
+    },
+    {
+      heading: 'Getting faster',
+      body: [
+        'Warm up with a few solo attempts, then race. Play on the same device each time, because a touch screen, a trackpad and a mouse each have a different delay. Keep your eyes on the middle of the box and your finger already resting on it. Do not count the seconds: the wait is random from 1.5 to 5 seconds on purpose.',
+        'Tired or distracted players are slower, and a short break often helps more than another ten attempts. Your best average and best single tap are saved in your browser, so you can see whether a different time of day, a different device or a rest changes your results.',
+      ],
+    },
+  ],
+
   tictactoe: [
     {
       heading: 'Why most games end in a draw',

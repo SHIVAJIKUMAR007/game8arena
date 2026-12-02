@@ -17,6 +17,7 @@ import { seoBlogPostsThird } from '../data/seoBlogPostsThird'
 import { seoBlogPostsNewGames } from '../data/seoBlogPostsNewGames'
 import { seoBlogPostsFreshGames } from '../data/seoBlogPostsFreshGames'
 import { seoBlogPostsTambolaOptions } from '../data/seoBlogPostsTambolaOptions'
+import { seoBlogPostsNewGameGuides } from '../data/seoBlogPostsNewGameGuides'
 import { gameCategories } from '../data/gameCategories'
 import { headingIds } from '../data/blogMeta'
 import { buildHead } from './head'
@@ -111,8 +112,41 @@ describe('SEO', () => {
     expect(c.config.tutorial.length).toBeGreaterThan(0)
   })
 
+  it('new game guides meet long-form SEO requirements and use the requested dates', () => {
+    expect(seoBlogPostsNewGameGuides).toHaveLength(4)
+    expect(seoBlogPostsNewGameGuides.map(post => post.date)).toEqual([
+      '2026-12-02',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-03',
+    ])
+
+    for (const post of seoBlogPostsNewGameGuides) {
+      const bodyText = post.body
+        .flatMap(block => Array.isArray(block) ? block : typeof block === 'string' ? [block] : [])
+        .join(' ')
+      const faqText = post.faq.map(({ q, a }) => `${q} ${a}`).join(' ')
+      expect(`${bodyText} ${faqText}`.trim().split(/\s+/).length, post.slug).toBeGreaterThanOrEqual(1000)
+      expect(post.images.length, post.slug).toBeGreaterThanOrEqual(1)
+      expect(post.images.every(image => /^\/Game8ArenaGamesImages\/.+/.test(image.url) && image.alt && image.filename), post.slug).toBe(true)
+      expect(post.secondaryKeywords.length, post.slug).toBeGreaterThanOrEqual(5)
+      expect(post.longTailKeywords.length, post.slug).toBeGreaterThanOrEqual(3)
+      expect(post.internalLinkOpportunities.length, post.slug).toBeGreaterThanOrEqual(2)
+      expect(post.faq.length, post.slug).toBeGreaterThanOrEqual(3)
+      expect(post.metaDescription.length, post.slug).toBeGreaterThanOrEqual(140)
+      expect(post.metaDescription.length, post.slug).toBeLessThanOrEqual(160)
+      expect((post.metaTitle + ' | Game8Arena').length, post.slug).toBeGreaterThanOrEqual(50)
+      expect((post.metaTitle + ' | Game8Arena').length, post.slug).toBeLessThanOrEqual(60)
+      expect(post.body.some(block => typeof block === 'string' && block.startsWith('## ')), post.slug).toBe(true)
+      expect(blogPosts.filter(article => article.slug === post.slug), post.slug).toHaveLength(1)
+      for (const link of post.suggestedRelatedArticles) {
+        expect(blogPosts.some(article => `/blogs/${article.slug}` === link), `${post.slug}: ${link}`).toBe(true)
+      }
+    }
+  })
+
   // Pages that had under ~500 words of copy now carry a longer guide (src/data/gameGuides.js).
-  const guided = ['memory', 'connect', 'pipe', 'sudoku', 'god', 'box', 'merge', 'traffic', 'tictactoe', 'code', 'arrow', 'word', 'bingo', 'multiverse', 'gems', 'pixel', 'swarm', 'rooftop']
+  const guided = ['memory', 'connect', 'pipe', 'sudoku', 'god', 'box', 'merge', 'traffic', 'tictactoe', 'code', 'arrow', 'word', 'bingo', 'multiverse', 'gems', 'pixel', 'swarm', 'rooftop', 'reaction']
 
   it.each(guided.map(id => [id]))('game "%s" landing page carries 700+ words of original copy', id => {
     const { container } = landing(id)
@@ -314,8 +348,8 @@ describe('Blog SEO', () => {
     }
   })
 
-  it('keeps 45 useful blog posts and redirects consolidated URLs to live guides', () => {
-    expect(blogPosts).toHaveLength(45)
+  it('keeps 49 useful blog posts and redirects consolidated URLs to live guides', () => {
+    expect(blogPosts).toHaveLength(49)
     expect(consolidatedBlogSlugs).toHaveLength(38)
     for (const slug of consolidatedBlogSlugs) {
       const rule = vercelConfig.redirects.find(item => item.source === `/blogs/${slug}`)

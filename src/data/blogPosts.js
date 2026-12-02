@@ -19,6 +19,7 @@ import { seoBlogPostsThird } from './seoBlogPostsThird'
 import { seoBlogPostsNewGames } from './seoBlogPostsNewGames.js'
 import { seoBlogPostsFreshGames } from './seoBlogPostsFreshGames.js'
 import { seoBlogPostsTambolaOptions } from './seoBlogPostsTambolaOptions.js'
+import { seoBlogPostsNewGameGuides } from './seoBlogPostsNewGameGuides.js'
 
 // Gives every post its own game's screenshots. Image blocks in the body are replaced in order, and a screenshot is
 // never repeated within one post (a game with a single screenshot shows it once, as the cover). A block that names a
@@ -861,6 +862,7 @@ export const blogPosts = [
   ...seoBlogPostsNewGames,
   ...seoBlogPostsFreshGames,
   ...seoBlogPostsTambolaOptions,
+  ...seoBlogPostsNewGameGuides,
 ].map(withScreenshots);
 
 export const blogPostBySlug = Object.fromEntries(blogPosts.map((p) => [p.slug, p]));

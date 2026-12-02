@@ -29,6 +29,7 @@ const meta = {
   pixel: { difficulty: 'Medium', isNew: true },
   swarm: { difficulty: 'Medium', isNew: true },
   rooftop: { difficulty: 'Medium', isNew: true },
+  reaction: { difficulty: 'Easy', isNew: true },
 }
 
 export const gameMeta = id => meta[id] || {}

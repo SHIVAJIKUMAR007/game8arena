@@ -6,6 +6,7 @@
 //                      tictactoe:  ttt {a: 'move', cell: 0-8}
 //                      bingo:      bingo {a: 'board', cells: [25 numbers]} | {a: 'edit'} (lobby) | {a: 'call', n} (game)
 //                      tambola:    tb {a: 'mark', n, ticket} | {a: 'claim'}  (cut a called number on one ticket, or claim the current prize)
+//                      reaction:   rx {a: 'tap', attempt, ms} | {a: 'early', attempt} | {a: 'miss', attempt}  (measured on the player's device)
 //                      lobby (host, after a game) may carry {keep: true} to keep the Bingo boards
 //   server -> client   joined {code, id, game} | room {code, game, hostId, players, settings, phase, ...} | error {message}
 //                      hideseek:   start {...} | state {...} | over {winner, mafiaId, mafiaIds}
@@ -13,6 +14,7 @@
 //                      tictactoe:  tstate {...}  (the board, from each player's side)
 //                      bingo:      bstate {...}  (every board and the announced numbers)
 //                      tambola:    tmstate {...} (your own tickets and marks, who is in or out, the prizes)
+//                      reaction:   rxstate {...} (the attempt, its wait, everyone's times and the standings)
 import { MAX_MAFIA, MAX_PLAYERS as HIDE_MAX, createSim, maxMafia } from './hideSeekSim.js'
 import { MAPS, MAP_IDS, getMap } from './maps.js'
 import {
@@ -29,10 +31,13 @@ import {
 import {
   BEST_OF, FIRST_MOVES, MAX_PLAYERS as TTT_MAX, MIN_PLAYERS as TTT_MIN, createTicTacToe, defaultSettings as tttSettings,
 } from './tictactoe.js'
+import {
+  ATTEMPTS as RX_ATTEMPTS, MAX_PLAYERS as RX_MAX, MIN_PLAYERS as RX_MIN, createReaction, defaultSettings as rxSettings,
+} from './reaction.js'
 
 export const DURATIONS = [60, 120, 180, 300]
-export const GAME_TYPES = ['hideseek', 'undercover', 'tictactoe', 'bingo', 'tambola']
-const GAME_NAMES = { hideseek: 'Mafia Hunt', undercover: 'Undercover', tictactoe: 'Tic Tac Toe', bingo: 'Bingo Royale', tambola: 'Tambola' }
+export const GAME_TYPES = ['hideseek', 'undercover', 'tictactoe', 'bingo', 'tambola', 'reaction']
+const GAME_NAMES = { hideseek: 'Mafia Hunt', undercover: 'Undercover', tictactoe: 'Tic Tac Toe', bingo: 'Bingo Royale', tambola: 'Tambola', reaction: 'Reaction Time Test' }
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ' // no I or O: easy to misread
 const MAX_MESSAGE = 2048
 
@@ -51,8 +56,8 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
 
   const send = (player, msg) => player.conn.send(JSON.stringify(msg))
   const error = (player, message) => send(player, { t: 'error', message })
-  const CAPACITY = { undercover: UNDERCOVER_MAX, tictactoe: TTT_MAX, bingo: BINGO_MAX, tambola: TAMBOLA_MAX }
-  const MINIMUM = { undercover: UNDERCOVER_MIN, tictactoe: TTT_MIN, bingo: BINGO_MIN, tambola: TAMBOLA_MIN }
+  const CAPACITY = { undercover: UNDERCOVER_MAX, tictactoe: TTT_MAX, bingo: BINGO_MAX, tambola: TAMBOLA_MAX, reaction: RX_MAX }
+  const MINIMUM = { undercover: UNDERCOVER_MIN, tictactoe: TTT_MIN, bingo: BINGO_MIN, tambola: TAMBOLA_MIN, reaction: RX_MIN }
   const capacity = type => CAPACITY[type] ?? HIDE_MAX
   const minimum = type => MINIMUM[type] ?? 2
 
@@ -76,6 +81,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
     }
     else if (room.type === 'tictactoe') msg.limits = { bestOf: BEST_OF, first: FIRST_MOVES }
     else if (room.type === 'bingo') msg.limits = { turnSeconds: TURN_SECONDS }
+    else if (room.type === 'reaction') msg.limits = { attempts: RX_ATTEMPTS, max: RX_MAX }
     else if (room.type === 'tambola') msg.limits = { callSeconds: CALL_SECONDS, markSeconds: MARK_SECONDS, tickets: TICKET_COUNTS }
     else msg.limits = { min: UNDERCOVER_MIN, max: UNDERCOVER_MAX, clueSeconds: CLUE_SECONDS, discussSeconds: DISCUSS_SECONDS, endRules: END_RULES }
     for (const p of room.players.values()) send(p, msg)
@@ -246,6 +252,34 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
     room.timer.unref?.()
   }
 
+  // ---- reaction time test ----
+
+  function flushReaction(room) {
+    const rx = room.rx
+    if (!rx.dirty) return
+    rx.clearDirty()
+    const t = now()
+    for (const p of room.players.values()) send(p, rx.view(p.id, t))
+    if (rx.phase === 'over' && room.phase === 'game') {
+      stopGame(room)
+      room.phase = 'over'
+      broadcastRoom(room)
+    }
+  }
+
+  function startReaction(room) {
+    room.rx = createReaction({ players: [...room.players.values()].map(p => ({ id: p.id, name: p.name })), random, now: now() })
+    room.phase = 'game'
+    broadcastRoom(room)
+    flushReaction(room)
+    // Only the countdowns run here. Each player's own device times the wait and the reaction.
+    room.timer = setInterval(() => {
+      room.rx.tick(now())
+      flushReaction(room)
+    }, 100)
+    room.timer.unref?.()
+  }
+
   // ---- rooms ----
 
   function leave(player) {
@@ -272,6 +306,10 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
       room.tm.leave(player.id)
       flushTambola(room)
     }
+    if (room.type === 'reaction' && room.phase === 'game') {
+      room.rx.leave(player.id, now())
+      flushReaction(room)
+    }
     if (room.type === 'tictactoe' && room.phase === 'game') {
       room.tt.leave(player.id, now())
       flushTicTacToe(room)
@@ -295,6 +333,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
 
   function applySettings(room, msg) {
     const s = room.settings
+    if (room.type === 'reaction') return // nothing to set: five attempts, same rules for everyone
     if (room.type === 'tambola') {
       Object.assign(s, tambolaNormalize({ ...s, ...(CALL_SECONDS.includes(msg.callSeconds) ? { callSeconds: msg.callSeconds } : {}), ...(MARK_SECONDS.includes(msg.markSeconds) ? { markSeconds: msg.markSeconds } : {}), ...(TICKET_COUNTS.includes(msg.tickets) ? { tickets: msg.tickets } : {}) }))
     } else if (room.type === 'bingo') {
@@ -331,8 +370,8 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
         const code = newCode()
         if (!code) return error(player, 'Could not make a room code.')
         player.name = cleanName(msg.name, `Player ${player.id}`)
-        const settings = type === 'hideseek' ? { duration: 180, map: 'random', mafia: 1 } : type === 'tictactoe' ? tttSettings() : type === 'bingo' ? bingoSettings() : type === 'tambola' ? tambolaSettings() : defaultSettings()
-        const created = { code, type, hostId: player.id, players: new Map(), settings, phase: 'lobby', sim: null, ug: null, tt: null, bg: null, tm: null, boards: new Map(), timer: null, lastTick: 0 }
+        const settings = type === 'hideseek' ? { duration: 180, map: 'random', mafia: 1 } : type === 'tictactoe' ? tttSettings() : type === 'bingo' ? bingoSettings() : type === 'tambola' ? tambolaSettings() : type === 'reaction' ? rxSettings() : defaultSettings()
+        const created = { code, type, hostId: player.id, players: new Map(), settings, phase: 'lobby', sim: null, ug: null, tt: null, bg: null, tm: null, rx: null, boards: new Map(), timer: null, lastTick: 0 }
         rooms.set(code, created)
         enter(player, created)
         break
@@ -364,6 +403,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
         if (room.players.size < minimum(room.type)) return error(player, `You need ${room.type === 'tictactoe' ? 'another player' : `at least ${minimum(room.type)} players`}.`)
         if (room.type === 'bingo') startBingo(room, player)
         else if (room.type === 'tambola') startTambola(room)
+        else if (room.type === 'reaction') startReaction(room)
         else if (room.type === 'undercover') startUndercover(room, player)
         else if (room.type === 'tictactoe') startTicTacToe(room)
         else startHide(room, player)
@@ -400,6 +440,13 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
           flushTambola(room)
         }
         break
+      case 'rx':
+        if (room?.type === 'reaction' && room.phase === 'game') {
+          const res = room.rx.act(player.id, msg, now())
+          if (res?.error) error(player, res.error)
+          flushReaction(room)
+        }
+        break
       case 'ttt':
         if (room?.type === 'tictactoe' && room.phase === 'game') {
           const res = room.tt.act(player.id, msg, now())
@@ -415,6 +462,7 @@ export function createHub({ tickHz = 30, hideSeconds = 15, random = Math.random,
         room.tt = null
         room.bg = null
         room.tm = null
+        room.rx = null
         if (!msg.keep) room.boards.clear() // "play again" keeps everyone's boards; "return to lobby" starts the set-up afresh
         broadcastRoom(room)
         break

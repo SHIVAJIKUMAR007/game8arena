@@ -29,6 +29,7 @@ import { config as gems } from '../games/gemCascade/config'
 import { config as pixel } from '../games/pixelReveal/config'
 import { config as swarm } from '../games/swarmSurvivor/config'
 import { config as rooftop } from '../games/rooftopDash/config'
+import { config as reaction } from '../games/reactionTest/config'
 import { gameGuides } from './gameGuides'
 
 export const gameContent = {
@@ -748,6 +749,37 @@ export const gameContent = {
       { q: 'How is the score worked out?', a: 'Every level-up and every boss you beat scores points. The amount is 10 times your current streak, up to 10 in a row, and the streak resets when you lose a life. Clearing a stage adds a bonus of 100 points per star.' },
       { q: 'Can I pause the game?', a: 'Yes. Press P or Escape, or use the Pause button under the arena. The game also pauses by itself when you switch tabs. The pause screen has buttons to resume, restart, turn the sound on or off, or go back to the menu.' },
       { q: 'Is my progress saved?', a: 'Yes. Your next level, the levels you have cleared, your stars, your high score and your achievements are saved in your browser, so you can close the tab and continue later on the same device.' },
+    ],
+  },
+  reaction: {
+    config: reaction,
+    metaTitle: 'Reaction Time Test: Race Friends Online',
+    metaDescription:
+      'Test your reaction time free online. Wait for the red box to turn green, then tap. Five attempts show your average and best time. Race up to 7 friends.',
+    tagline: 'Wait for green, tap fast, and see who has the quickest reflexes.',
+    genres: ['Reaction game', 'Party game', 'Speed test'],
+    intro: [
+      'Reaction Time Test measures how fast you can respond to something you see. A box on the screen starts red. After a random wait it turns green, and you tap, click or press Space as quickly as you can. The test runs five attempts, then shows your average and your best time in milliseconds.',
+      'You can take it alone or race friends. One player creates a room and shares a four letter code, and up to seven friends join from their own phones or computers. Everyone gets the same wait on every attempt, so the only thing that separates you is how quickly you react. Your own device times your tap, so a slow connection never adds to your score. Nothing to install and no account to make.',
+    ],
+    tips: [
+      'Rest a finger over the box before the wait ends, and look at the middle of it. You see a colour change faster in the centre of your vision than at the edge.',
+      'Do not guess. The wait changes every attempt, between 1.5 and 5 seconds, so counting does not help. A tap on red is a false start and scores 1,500 ms.',
+      'Keep your hand relaxed. A tense hand is slower, and it also makes you more likely to tap early.',
+      'Use the same input for all five attempts. A mouse click, a touch and the Space key have slightly different delays, so switching halfway makes your times harder to compare.',
+      'If you lose focus after an early tap, take a breath. The next attempt starts after a short pause and one bad attempt is only a fifth of your average.',
+      'When you race, keep your eyes on your own box. Other players see only a tick next to your name until the attempt ends, so there is nothing to learn from the board.',
+    ],
+    faq: [
+      { q: 'How does the Reaction Time Test work?', a: 'Each attempt starts with a red box. After a random wait of 1.5 to 5 seconds it turns green, and you tap or click as fast as you can. The game measures the time from the colour change to your tap. After five attempts it shows your average and your best time.' },
+      { q: 'How many players can play?', a: 'One to eight. One player creates a room and the others join with the four letter code. The host can start alone to practise. Every player sees the same wait on every attempt.' },
+      { q: 'What counts as a false start?', a: 'Tapping while the box is still red, or a reaction under 100 milliseconds, which is too fast to be a response to the colour and is more likely a guess. A false start counts as 1,500 ms in your average.' },
+      { q: 'What happens if I do not tap?', a: 'If you do not tap within 1.5 seconds of the box turning green, the attempt is a miss. A miss also counts as 1,500 ms, so an early tap and a missed tap cost the same.' },
+      { q: 'Who wins a race?', a: 'The player with the lowest average over the five attempts. If two averages are equal, the lower best time wins. If those match too, the players share the place.' },
+      { q: 'Does my internet speed change my result?', a: 'No. Your own device runs the wait and times your tap with its own clock, then reports the result. The host checks that it is possible, for example that you did not tap before the box could have turned green, but lag does not add to your time.' },
+      { q: 'Is it a medical or exact test?', a: 'No. It is a game. Your screen, your input device and your browser each add a few milliseconds, so compare your times on the same device. A phone touch screen and a mouse will not give the same number.' },
+      { q: 'Is my best time saved?', a: 'Yes. Your best average and best single tap are saved in your browser, and the results screen tells you when you beat them. They stay on your device and are not sent anywhere.' },
+      { q: 'Why did my room close?', a: 'The host closed their page or lost their connection, so the room ended. Start a new room and share the new code.' },
     ],
   },
   rooftop: {
