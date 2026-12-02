@@ -229,6 +229,37 @@ export const gameGuides = {
     },
   ],
 
+  tiles: [
+    {
+      heading: 'How the stack and the tray work',
+      body: [
+        'A Tile Trio board is a small pile of tiles on up to five layers. Layers are offset by half a tile, so one upper tile can sit across two or four tiles below it. A tile is covered if any tile on a higher layer overlaps it, and only uncovered tiles can be tapped. Covered tiles are shown darker so you can tell at a glance what is available.',
+        'The tray under the board has seven slots. Each tile you tap lands next to tiles of the same picture, so pairs sit together. The moment three matching tiles are in the tray they clear and the slots open up again. If the tray reaches seven tiles with nothing to clear, you lose a life, which is why the tray is the real puzzle.',
+      ],
+    },
+    {
+      heading: 'Why every level can be won',
+      body: [
+        'Boards are not dealt at random and hoped for the best. The game picks the layout from a seed, then works backwards: it removes tiles one at a time in a valid order and deals the pictures along that order in groups of three. Playing that order empties the board without ever overfilling the tray, so a winning path exists by construction.',
+        'The game then checks the board a second time with a search that tries pick orders the way a careful player would, respecting which tiles are covered and the seven slot limit. A level only counts as valid if that search finds a win. The same seed always gives the same board, so the daily challenge is identical for everyone.',
+      ],
+    },
+    {
+      heading: 'How the levels get harder',
+      body: [
+        'Four things rise together and slowly. The number of different pictures goes from 3 to 10, the stack goes from 2 to 5 layers, the tile count goes from 18 to 72, and the pictures get mixed more tightly, so more different tiles are uncovered at the same time. Level 1 is a gentle warm up and no step between two levels changes much.',
+        'Everything stops rising at level 50. After that you still get new boards with a new layout and a new deal, but they never get harder than the top setting. That keeps late levels demanding without turning into a wall.',
+      ],
+    },
+    {
+      heading: 'Playing well',
+      body: [
+        'Count the tray before every tap. With four or five slots used, only take a tile that completes or extends a pair. Prefer tiles that uncover the most others, because a bigger choice of free tiles gives you more ways to match. When two tiles of the same picture are both free, take them together before opening a new picture.',
+        'A hint shows a tile that leads to a win from the current position. Undo is free of consequences, so use it to try a line and back out. Shuffle deals new pictures to the tiles that are left, and only keeps a deal that the search can still win, which makes it a fair rescue for a bad pile. Each level gives three hints, five undos and two shuffles, so use them with care.',
+      ],
+    },
+  ],
+
   tictactoe: [
     {
       heading: 'Why most games end in a draw',
@@ -462,6 +493,131 @@ export const gameGuides = {
       body: [
         'Swarm Survivor plays best with the phone turned sideways, so the arena is wide and the stick has room. Hold the phone upright and the game asks you to turn it, with a button for full screen; you can also choose to keep playing upright. The stick sits in the bottom-left corner; push it further from the centre to move faster.',
         'Upgrade cards are large enough to tap with a thumb, and on a short landscape screen they sit side by side in one row. The arena shows a red edge when you take damage instead of shaking the screen, and the game uses fewer particles if your device asks for reduced motion.',
+      ],
+    },
+  ],
+
+  lane: [
+    {
+      heading: 'How a Lane Guard level is built',
+      body: [
+        'Every level is a grid seven tiles wide and ten tall. The path starts on a tile in the top row and ends on a tile in the bottom row, and it is made by a seeded walk that is not allowed to touch itself. That rule leaves a free lane of open tiles between each stretch of the path, so there is always room to build. The same level number gives the same map for every player, and the daily challenge is one fixed map for the whole day.',
+        'Level 1 has a path of about 31 tiles and six waves. By level 40 the path is down to about 20 tiles and there are twelve waves. A shorter path gives your towers less time on each enemy, which is why path length is part of the difficulty. After level 40 the numbers stop rising and each new level is a new path and wave mix at that same top setting.',
+      ],
+    },
+    {
+      heading: 'The enemies',
+      body: [
+        'Grunts are the basic enemy and appear from wave 1. Runners are fast and fragile and join from wave 3. Tanks are slow, have far more health and cost the base two lives if they leak, and they join from wave 5. Every fifth level ends with a Warlord, a boss with a great deal of health that costs the base four lives.',
+        'Enemy health grows through the waves of a level and from level to level, and the number of enemies grows with it. The note above the Start wave button tells you what is coming next, so you can choose between a cannon for a crowd and arrow towers for runners before you commit your coins.',
+      ],
+    },
+    {
+      heading: 'Coins, upgrades and selling',
+      body: [
+        'You start with 200 coins on level 1, falling to 160 at level 40. Kills pay between 5 and 70 coins depending on the enemy, and clearing a wave pays a bonus of 15 plus 3 for each wave cleared so far. An arrow tower costs 50, a frost tower 70 and a cannon 90. Upgrading costs 80% of the tower price for tier 2 and 120% for tier 3, so a fully upgraded tower costs just over three times its base price.',
+        'Selling returns 70% of everything you spent on a tower, upgrades included. That makes moving a tower cheaper than it looks: a tower you placed badly early can be sold and rebuilt on a better tile for a small loss. Upgrades are only allowed between waves. Building and selling are allowed at any time, which is how you answer a surprise during a wave.',
+      ],
+    },
+    {
+      heading: 'Lives, the base and fairness',
+      body: [
+        'The base has its own lives, 10 on early levels and 8 later. Those are separate from the three 💧 that every level in the game gives you. When the base runs out, you lose one 💧, the lane is cleared and the base is restored. You replay that wave with every tower and coin you had. If you lose all three 💧 the level starts again.',
+        'The game does not use random numbers while you play, so the same towers in the same places always give the same result. Before a level is offered, the game checks the path, the number of build tiles and that a simple automatic defender can win it. A level that fails the check is never shown. That does not make the levels easy: the automatic defender is deliberately plain, and a thoughtful mix of towers does better.',
+      ],
+    },
+  ],
+
+  ladder: [
+    {
+      heading: 'What makes a good ladder',
+      body: [
+        'A word ladder is a chain of real words where each word differs from the one before by a single letter. The puzzle is finding a chain from the start word to the target. Most pairs of words can be linked in more than one way, and the game always knows the shortest chain. That length is the par you see beside your step count.',
+        'The game picks pairs that really can be linked and measures the shortest route by search, so a level never asks for something impossible. It also checks that every word on its own route is a real word from its list. If you find a different route of the same length, that is just as good, and if you find a longer one it still counts, only with fewer stars.',
+      ],
+    },
+    {
+      heading: 'How the levels get harder',
+      body: [
+        'Three things grow together. Word length goes from three letters to four and then five. The shortest route grows from three steps up to a cap of seven. And the start and target words move from everyday words, which a young child knows, to familiar words and then to less common ones. Level 1 is three steps between everyday three letter words.',
+        'The game gives every level a target difficulty on a smooth curve and builds the ladder whose own score lands closest to it, so two levels in a row never feel very different in effort. The curve reaches its top at level 45. After that each new level is a fresh ladder at that same top difficulty, so the game never runs out and never gets harder than its cap.',
+      ],
+    },
+    {
+      heading: 'Stars, lives and undo',
+      body: [
+        'Stars come from how many steps you take. Finish within two steps of par and you keep all three stars. Three or more extra steps cost a life, and six or more cost a second life, which leaves you one star. The game never takes your last life this way, so you can always finish a ladder, however far you wander.',
+        'Typing mistakes cost nothing. A word that does not exist, or that changes two letters, just shakes and waits for you to fix it. Undo removes your last word and gives back the life that step cost, if it cost one. Steps that move you closer to the target also build a combo and add to your score, while a step that moves away resets it.',
+      ],
+    },
+    {
+      heading: 'Getting better at ladders',
+      body: [
+        'The best habit is to look at both ends of the ladder. Compare the start and the target letter by letter, and count how many places differ. That number is the least number of steps you can possibly need, and the real route is often a step or two longer, because a word in the middle has to exist.',
+        'When you are stuck, change a vowel. Vowel swaps lead into very different families of words, and they are the usual way out of a dead end. When you cannot see the next move, use a hint. It names the next word on a shortest route from where you are, even after a wrong turn, so you can learn the pattern and need fewer hints next time. Your progress is saved in your browser.',
+      ],
+    },
+  ],
+
+  dots: [
+    {
+      heading: 'Why a simple game runs deep',
+      body: [
+        'The rules of dots and boxes fit in a sentence, but good play is about timing. Early on, almost every line is harmless. Each player draws safe lines that do not give anything away, and the board slowly fills with boxes that have two sides drawn. At some point there are no safe lines left, and whoever must move next has to give boxes to the other player.',
+        'That moment is what the whole game is about. Because closing a box lets the same player move again, a single careless line can hand over a long run of boxes. The player who is forced to open a chain first usually loses it, so the opening is a quiet fight over who will run out of safe lines first.',
+      ],
+    },
+    {
+      heading: 'Chains, loops and control',
+      body: [
+        'Near the end, the open boxes join up into chains, where each box links to the next, and loops, which close back on themselves. Opening a chain lets your opponent take every box in it. Opening a short chain gives away a little. Opening a long one gives away a lot, so a forced player always opens the shortest one first.',
+        'The player who takes a chain has a choice at its end. They can take every box and then be forced to open the next chain themselves. Or they can leave the last two boxes with one line at the far end, which gives away two boxes but makes the opponent open the next chain. Keeping control this way costs two boxes a time, and it pays off when the chains that remain are long. Loops cost four boxes to keep, so they favour the player who is not in control.',
+        'The hard computer in Dot Duel plays exactly this way. It counts the chains and loops, decides whether control is worth the boxes, and in small endgames it searches every possible continuation to find the best line.',
+      ],
+    },
+    {
+      heading: 'How the levels grow',
+      body: [
+        'Three things change as you climb. The board grows from 2 by 2 boxes at level 1 up to 7 by 7 at level 30. The computer moves from easy to medium to hard, and it never switches tier on the same level that the board grows, so each step is small. And the number of lines already drawn at the start falls, from about a third of the board to a few lines on the biggest grids.',
+        'Past level 30 the difficulty stays at its top setting. Every level is a 7 by 7 board against the hard computer, but the starting lines come from a fresh seed each time, so you keep meeting new positions. A level always gives the same board for the same seed, which is why the daily challenge is identical for every player on a given day. Starting lines are also checked so the player who moves first is never lost from the start.',
+      ],
+    },
+    {
+      heading: 'Getting better',
+      body: [
+        'Start by never drawing the third side of a box unless you have to. Then learn to count: before each line, ask how many safe lines remain and who will run out first. If the answer is not in your favour, try a line that changes the count, such as one that makes two boxes share a side, which removes several safe lines at once.',
+        'In the endgame, open the smallest chain, and when you capture a long chain, ask whether leaving the last two boxes keeps you ahead. Use hints to see the strongest line, then undo and try your own to compare. A game against a friend on one device is a good way to practise, because you can talk through each choice as you make it.',
+      ],
+    },
+  ],
+
+  snake: [
+    {
+      heading: 'How a stage works',
+      body: [
+        'Every stage is a maze on a square grid. The snake starts three cells long, facing right, with a clear run ahead of it. An orb appears somewhere on the board. Eat it and the snake grows by one cell and the next orb appears. When the snake reaches the target length shown on the length bar, the stage ends in a win and you earn up to three stars, one for each life you still have.',
+        'The stage does not start until you make your first move, so you can read the maze, spot the portals and hazards and decide on a route first. If you crash, the same maze comes back with the same orbs in the same order. That makes a hard stage learnable: you can remember where the early orbs are and plan the first few turns before the clock starts.',
+      ],
+    },
+    {
+      heading: 'Walls, portals and hazards',
+      body: [
+        'Blue walls and the edge of the board end a run on contact. The mazes are built so that every open cell can be reached from every other, and no corridor ends in a dead end, so there is always a way out. You will sometimes have to take the long way round, which is part of the puzzle.',
+        'Portals appear from level 8 and work in pairs. You enter one ring and leave by its partner, still moving the same way. They are a shortcut across the board and a way to dodge your own tail. Hazards appear from level 6. Each one patrols a straight lane of three to five cells and turns around at the ends. They move more slowly than you, and only the snake head is hurt by them, so you can cross a lane when the hazard is far away.',
+      ],
+    },
+    {
+      heading: 'How the difficulty grows',
+      body: [
+        'Level 1 is an open eleven by eleven field at the slowest speed, with no walls, portals or hazards. From there four things rise together in small steps: the speed, the number of walls, the number of portals and hazards, and the target length. By level 40 the board is seventeen by seventeen, the snake moves almost twice as fast and the target is thirty cells.',
+        'Nothing climbs past that point. Level 41 and every level after it is a fresh maze drawn from a seed at the same top settings, so you keep getting new puzzles without the game becoming unfair. The daily challenge uses the same rules on a level-12 maze that is the same for every player that day.',
+      ],
+    },
+    {
+      heading: 'Controls and getting better',
+      body: [
+        'On a phone, swipe anywhere on the board to turn, or use the stick below it. On a computer, use the arrow keys or WASD. You can queue two turns, so press the second direction a moment before you need it. You cannot reverse into your own body, which keeps a stray tap from ending a run.',
+        'To improve, stay near the walls and keep open space in the middle so you always have somewhere to turn. Follow your tail rather than cutting across your body. Use a hint when you are boxed in: it shows the shortest safe route to the orb, around your body and any hazard. Hints are limited to three per stage, so save them for the crowded late game. The endless run is a good place to practise, because the speed climbs slowly and you can see how your reactions hold up.',
       ],
     },
   ],

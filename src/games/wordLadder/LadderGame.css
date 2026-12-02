@@ -1,0 +1,89 @@
+/* Word Ladder Climb: a ladder of letter tiles and an on-screen keyboard on the shared --g-* theme tokens.
+   Tile size comes from container units so any word length (3 to 5) and any screen shape fits without scrolling
+   the page; only the ladder itself scrolls when it gets long. */
+.wl-root {
+  --tile: min(48px, calc((100cqw - 96px) / var(--len, 4)));
+  --key-h: clamp(38px, 7cqh, 50px);
+  --wl-chg: #0f9d8a;
+  --wl-chg-ink: #fff;
+  container-type: size;
+  width: 100%; height: 100%; min-height: 0; overflow: hidden; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 8px 6px;
+}
+:root[data-game-theme='dark'] .wl-root { --wl-chg: #19b3a0; }
+:root[data-game-theme='colorblind'] .wl-root { --wl-chg: #e66100; }
+
+.wl-goal {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 4px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--g-accent) 12%, var(--g-panel));
+}
+.wl-goal-label { font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+.wl-par { font-weight: 800; font-size: .8rem; padding: 2px 8px; border-radius: 999px; background: var(--g-panel); }
+
+.wl-tiles { display: inline-flex; gap: 4px; }
+.wl-tile {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tile); height: var(--tile); box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, var(--g-ink) 28%, transparent); border-radius: 8px;
+  background: var(--g-panel); color: var(--g-ink);
+  font-weight: 800; font-size: calc(var(--tile) * .56); text-transform: uppercase; line-height: 1;
+}
+.wl-tile.filled { border-color: color-mix(in srgb, var(--g-ink) 60%, transparent); animation: wl-pop .12s ease-out; }
+.wl-tile.chg { background: var(--wl-chg); border-color: var(--wl-chg); color: var(--wl-chg-ink); }
+.wl-tiles.goal .wl-tile { background: var(--g-ink); border-color: var(--g-ink); color: var(--g-bg); }
+.wl-tiles.start .wl-tile { border-style: dashed; }
+
+.wl-ladder {
+  position: relative; flex: 1; min-height: 0; width: 100%; max-width: 420px;
+  margin: 0; padding: 4px 0 0; list-style: none; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+}
+.wl-ladder li { display: flex; align-items: center; justify-content: center; gap: 10px; flex: none; }
+.wl-ladder li.wl-end { height: 1px; }
+.wl-n {
+  width: 1.7em; text-align: center; font-weight: 800; font-size: .8rem;
+  color: color-mix(in srgb, var(--g-ink) 60%, transparent);
+}
+.wl-ladder li.current .wl-tile:not(.filled) { border-style: dashed; }
+.wl-ladder li.current.shake .wl-tiles { animation: wl-shake .5s ease-in-out; }
+.wl-ladder li.win .wl-tile { animation: wl-bounce .6s ease both; }
+.wl-ladder li.win .wl-tile:nth-child(2) { animation-delay: .08s; }
+.wl-ladder li.win .wl-tile:nth-child(3) { animation-delay: .16s; }
+.wl-ladder li.win .wl-tile:nth-child(4) { animation-delay: .24s; }
+.wl-ladder li.win .wl-tile:nth-child(5) { animation-delay: .32s; }
+
+.wl-msg { margin: 0; flex: none; min-height: 2.4em; display: flex; align-items: center; justify-content: center; text-align: center; font-size: .85rem; line-height: 1.25; }
+.wl-msg span { animation: wl-fade .2s ease-out; }
+.wl-msg.error { color: var(--g-bad); font-weight: 700; }
+.wl-msg.hint { color: var(--g-accent); font-weight: 700; }
+
+.wl-kb { flex: none; width: min(100%, 500px); display: flex; flex-direction: column; gap: 6px; }
+.wl-kb-row { display: flex; justify-content: center; gap: 5px; }
+.wl-key {
+  flex: 1 1 0; max-width: 44px; height: var(--key-h); min-width: 0; padding: 0;
+  border: 0; border-radius: 6px; cursor: pointer;
+  background: color-mix(in srgb, var(--g-ink) 14%, var(--g-panel)); color: var(--g-ink);
+  font: inherit; font-weight: 800; font-size: clamp(.8rem, 2.4cqh, 1.05rem); text-transform: uppercase;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.wl-key.wide { flex: 1.6 1 0; max-width: 72px; font-size: clamp(.68rem, 2cqh, .85rem); }
+.wl-key:active { animation: wl-press .13s ease-out; }
+.wl-key:hover:not(:disabled) { filter: brightness(1.08); }
+.wl-key:disabled { cursor: default; opacity: .6; }
+.wl-key:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 1px; }
+
+@media (max-width: 420px) { .wl-kb-row { gap: 4px; } .wl-tiles { gap: 3px; } }
+
+@keyframes wl-pop { 0% { transform: scale(.85); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes wl-fade { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes wl-press { 50% { transform: scale(.9); filter: brightness(1.25); } }
+@keyframes wl-shake {
+  10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); }
+}
+@keyframes wl-bounce {
+  0%, 20% { transform: translateY(0); } 40% { transform: translateY(-30%); } 50% { transform: translateY(5%); }
+  60% { transform: translateY(-15%); } 80% { transform: translateY(2%); } 100% { transform: translateY(0); }
+}
+:root[data-reduced-motion='1'] .wl-root *, :root[data-reduced-motion='1'] .wl-root *::before { animation: none !important; transition: none !important; }

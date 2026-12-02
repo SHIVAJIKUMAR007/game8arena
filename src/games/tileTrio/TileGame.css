@@ -1,0 +1,58 @@
+/* Tile Trio: stacked tiles over a seven-slot tray. Uses the shared --g-* tokens so every theme works. */
+.tt-root {
+  width: 100%; height: 100%; min-height: 0; overflow: hidden; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 8px 6px;
+}
+.tt-stage { flex: 1; min-height: 0; width: 100%; max-width: 560px; container-type: size; display: flex; justify-content: center; align-items: center; }
+.tt-board {
+  position: relative; container-type: inline-size;
+  width: min(100cqw, calc(100cqh * var(--ratio))); aspect-ratio: var(--ratio);
+}
+.tt-tile {
+  position: absolute; box-sizing: border-box; padding: 0; margin: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--g-panel); color: var(--g-ink);
+  border: 2px solid color-mix(in srgb, var(--face) 70%, var(--g-ink));
+  border-radius: 14%;
+  box-shadow: 0 .09em 0 color-mix(in srgb, var(--face) 55%, #000), 0 .12em .2em rgba(0, 0, 0, .25);
+  font-size: calc(100cqw / var(--w2) * 1.15); line-height: 1;
+  transition: filter .15s, transform .12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tt-tile span { pointer-events: none; }
+.tt-tile.covered { filter: brightness(.62) saturate(.7); cursor: not-allowed; }
+.tt-tile:not(.covered):hover { transform: translateY(-2%); }
+.tt-tile:focus-visible { outline: 3px solid var(--g-accent); outline-offset: 1px; z-index: 999 !important; }
+.tt-tile.hint { animation: tt-pulse .9s ease-in-out 3; outline: 3px solid var(--g-warn); z-index: 998 !important; }
+
+.tt-tray {
+  position: relative; flex: none; display: flex; gap: 4px; padding: 6px; width: 100%; max-width: 560px; box-sizing: border-box;
+  background: color-mix(in srgb, var(--g-ink) 10%, var(--g-panel)); border-radius: 14px;
+}
+.tt-slot {
+  flex: 1; aspect-ratio: 1; min-width: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: 10px; border: 2px dashed color-mix(in srgb, var(--g-ink) 30%, transparent);
+  font-size: clamp(18px, 6.5vw, 34px); line-height: 1;
+}
+.tt-slot.on {
+  background: var(--g-panel); border: 2px solid color-mix(in srgb, var(--face) 70%, var(--g-ink));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--face) 55%, #000);
+}
+.tt-slot.new { animation: tt-drop .22s ease-out; }
+[data-full] .tt-tray { animation: tt-shake .5s; outline: 3px solid var(--g-bad); }
+
+.tt-burst {
+  position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 10px;
+  font-size: clamp(26px, 9vw, 44px); pointer-events: none; animation: tt-burst .5s ease-out forwards;
+}
+
+.tt-controls { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; max-width: 560px; }
+.tt-msg { margin: 0; flex: 1; min-height: 1.3em; font-size: .9rem; color: var(--g-muted); }
+
+@keyframes tt-pulse { 50% { transform: scale(1.08); } }
+@keyframes tt-drop { from { transform: translateY(-60px) scale(.8); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes tt-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@keyframes tt-burst { from { transform: scale(1); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+
+[data-reduced-motion="1"] .tt-root *, [data-reduced-motion="1"] .tt-root { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .tt-root *, .tt-root { animation: none !important; transition: none !important; } }

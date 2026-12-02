@@ -36,5 +36,10 @@ import pixelGame from "../games/pixelReveal";
 import swarmGame from "../games/swarmSurvivor";
 import rooftopGame from "../games/rooftopDash";
 import reactionGame from "../games/reactionTest";
+import dotsGame from "../games/dotDuel";
+import tilesGame from "../games/tileTrio";
+import laneGame from "../games/laneGuard";
+import snakeGame from "../games/neonSerpent";
+import ladderGame from "../games/wordLadder";
 
-export const games = [arrow, merge, findGod, boxEscape, trafficEscape, memorySequence, colorConnect, pipeConnect, codeBreaker, sudoku, wordGuess, minesweeper, solitaire, blocky, bubbles, family, hideseek, undercover, tictactoe, bingo, tambola, stickman, multiverse, gemsGame, pixelGame, swarmGame, rooftopGame, reactionGame];
+export const games = [arrow, merge, findGod, boxEscape, trafficEscape, memorySequence, colorConnect, pipeConnect, codeBreaker, sudoku, wordGuess, minesweeper, solitaire, blocky, bubbles, family, hideseek, undercover, tictactoe, bingo, tambola, stickman, multiverse, gemsGame, pixelGame, swarmGame, rooftopGame, reactionGame, dotsGame, tilesGame, laneGame, snakeGame, ladderGame];

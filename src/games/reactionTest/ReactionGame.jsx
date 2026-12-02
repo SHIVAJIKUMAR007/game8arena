@@ -7,6 +7,7 @@ import { readJSON, writeJSON } from '../../platform/storage'
 import { sfx, unlockAudio } from './audio'
 import { rate } from './rate'
 import { useReaction } from './useReaction'
+import { useSoloReaction } from './useSoloReaction'
 import './ReactionGame.css'
 
 const BEST_KEY = 'reaction:best'
@@ -256,7 +257,7 @@ function Over({ view, rt }) {
           </table>
         )}
         {isHost ? <button type="button" className="mp-btn good" autoFocus onClick={rt.toLobby}>Play again</button> : <p className="mp-note">Waiting for the host…</p>}
-        <button type="button" className="mp-btn ghost" onClick={rt.leave}>Leave room</button>
+        <button type="button" className="mp-btn ghost" onClick={rt.leave}>{rt.solo ? 'Back to modes' : 'Leave room'}</button>
       </div>
     </div>
   )
@@ -292,13 +293,53 @@ function Match({ rt }) {
   )
 }
 
-/** Reaction Time Test: 1 to 8 players, five attempts each. Rooms run in the host's browser (or on the LAN server). */
-export default function ReactionGame() {
+function Multiplayer({ onBack }) {
   const rt = useReaction()
   let screen
   if (!rt.room) {
-    screen = <RoomMenu rt={rt} nameKey="reaction:name" title="Reaction Time Test" intro="Wait for red to turn green, then tap. Race up to 7 friends over five attempts, or create a room and practise alone." />
+    screen = (
+      <>
+        <button type="button" className="mp-btn ghost small rx-back" onClick={onBack}>← Modes</button>
+        <RoomMenu rt={rt} nameKey="reaction:name" title="Race friends" intro="Wait for red to turn green, then tap. Create a room and share the 4-letter code, or join a friend's room. Up to 8 players, five attempts each." />
+      </>
+    )
   } else if (rt.room.phase === 'lobby' || !rt.view) screen = <Lobby rt={rt} />
   else screen = <Match rt={rt} />
-  return <div className="mp-root rx-root">{screen}</div>
+  return screen
+}
+
+function Solo({ onBack }) {
+  const rt = useSoloReaction({ onExit: onBack })
+  return rt.view ? <Match rt={rt} /> : <p className="mp-note">Getting ready…</p>
+}
+
+/** The first screen: play alone (nothing to connect) or race friends in a room. */
+function Modes({ onPick }) {
+  return (
+    <div className="mp-panel">
+      <h2>Reaction Time Test</h2>
+      <p className="mp-sub">Wait for red to turn green, then tap. Five attempts give your average and best time.</p>
+      <div className="rx-modes">
+        <button type="button" className="mp-btn good big" autoFocus onClick={() => onPick('solo')}>
+          <b>Play solo</b>
+          <span>Start now. Beat your own best time.</span>
+        </button>
+        <button type="button" className="mp-btn big" onClick={() => onPick('multi')}>
+          <b>Race friends</b>
+          <span>Create or join a room. Up to 8 players.</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Reaction Time Test: play alone in this tab, or race up to 7 friends. Rooms run in the host's browser (or on the LAN server). */
+export default function ReactionGame() {
+  const [mode, setMode] = useState(null) // null | 'solo' | 'multi'
+  const back = useCallback(() => setMode(null), [])
+  return (
+    <div className="mp-root rx-root">
+      {mode === 'solo' ? <Solo onBack={back} /> : mode === 'multi' ? <Multiplayer onBack={back} /> : <Modes onPick={setMode} />}
+    </div>
+  )
 }

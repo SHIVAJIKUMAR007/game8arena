@@ -30,6 +30,11 @@ import { config as pixel } from '../games/pixelReveal/config'
 import { config as swarm } from '../games/swarmSurvivor/config'
 import { config as rooftop } from '../games/rooftopDash/config'
 import { config as reaction } from '../games/reactionTest/config'
+import { config as tiles } from '../games/tileTrio/config'
+import { config as lane } from '../games/laneGuard/config'
+import { config as ladder } from '../games/wordLadder/config'
+import { config as dots } from '../games/dotDuel/config'
+import { config as snake } from '../games/neonSerpent/config'
 import { gameGuides } from './gameGuides'
 
 export const gameContent = {
@@ -755,12 +760,12 @@ export const gameContent = {
     config: reaction,
     metaTitle: 'Reaction Time Test: Race Friends Online',
     metaDescription:
-      'Test your reaction time free online. Wait for the red box to turn green, then tap. Five attempts show your average and best time. Race up to 7 friends.',
+      'Test your reaction time free online. Wait for the red box to turn green, then tap. Play solo or race up to 7 friends. Five attempts show your average and best.',
     tagline: 'Wait for green, tap fast, and see who has the quickest reflexes.',
     genres: ['Reaction game', 'Party game', 'Speed test'],
     intro: [
       'Reaction Time Test measures how fast you can respond to something you see. A box on the screen starts red. After a random wait it turns green, and you tap, click or press Space as quickly as you can. The test runs five attempts, then shows your average and your best time in milliseconds.',
-      'You can take it alone or race friends. One player creates a room and shares a four letter code, and up to seven friends join from their own phones or computers. Everyone gets the same wait on every attempt, so the only thing that separates you is how quickly you react. Your own device times your tap, so a slow connection never adds to your score. Nothing to install and no account to make.',
+      'You can play solo, which starts at once with nothing to connect, or race friends. For a race, one player creates a room and shares a four letter code, and up to seven friends join from their own phones or computers. Everyone gets the same wait on every attempt, so the only thing that separates you is how quickly you react. Your own device times your tap, so a slow connection never adds to your score. Nothing to install and no account to make.',
     ],
     tips: [
       'Rest a finger over the box before the wait ends, and look at the middle of it. You see a colour change faster in the centre of your vision than at the edge.',
@@ -772,7 +777,7 @@ export const gameContent = {
     ],
     faq: [
       { q: 'How does the Reaction Time Test work?', a: 'Each attempt starts with a red box. After a random wait of 1.5 to 5 seconds it turns green, and you tap or click as fast as you can. The game measures the time from the colour change to your tap. After five attempts it shows your average and your best time.' },
-      { q: 'How many players can play?', a: 'One to eight. One player creates a room and the others join with the four letter code. The host can start alone to practise. Every player sees the same wait on every attempt.' },
+      { q: 'How many players can play?', a: 'One to eight. Choose Play solo to play alone in your own browser, with no room and no connection. To race, one player creates a room and the others join with the four letter code. Every player in a room sees the same wait on every attempt.' },
       { q: 'What counts as a false start?', a: 'Tapping while the box is still red, or a reaction under 100 milliseconds, which is too fast to be a response to the colour and is more likely a guess. A false start counts as 1,500 ms in your average.' },
       { q: 'What happens if I do not tap?', a: 'If you do not tap within 1.5 seconds of the box turning green, the attempt is a miss. A miss also counts as 1,500 ms, so an early tap and a missed tap cost the same.' },
       { q: 'Who wins a race?', a: 'The player with the lowest average over the five attempts. If two averages are equal, the lower best time wins. If those match too, the players share the place.' },
@@ -780,6 +785,161 @@ export const gameContent = {
       { q: 'Is it a medical or exact test?', a: 'No. It is a game. Your screen, your input device and your browser each add a few milliseconds, so compare your times on the same device. A phone touch screen and a mouse will not give the same number.' },
       { q: 'Is my best time saved?', a: 'Yes. Your best average and best single tap are saved in your browser, and the results screen tells you when you beat them. They stay on your device and are not sent anywhere.' },
       { q: 'Why did my room close?', a: 'The host closed their page or lost their connection, so the room ended. Start a new room and share the new code.' },
+    ],
+  },
+  tiles: {
+    config: tiles,
+    metaTitle: 'Tile Trio: Free Online Triple Tile Match Game',
+    metaDescription:
+      'Play Tile Trio free online. Tap uncovered tiles into a seven-slot tray, match three of a kind to clear them and empty the stack. Hints, undo and shuffle.',
+    tagline: 'Tap the free tiles, match three of a kind and clear the whole pile.',
+    genres: ['Tile matching', 'Match three', 'Relaxing puzzle'],
+    intro: [
+      'Tile Trio is a relaxing clear-the-pile puzzle. Tiles lie stacked in layers, and you can only tap a tile that has nothing on top of it. Each tile you tap jumps into a tray with seven slots under the board. Whenever the tray holds three tiles with the same picture, those three clear and give their slots back. Clear every tile on the board and you win the level.',
+      'The challenge is the tray. Seven slots fill up faster than you expect, so you have to decide which tiles to take now and which to leave until a pair is waiting. Early levels use three pictures and eighteen tiles in two layers. Later levels add more pictures, taller stacks and up to seventy-two tiles. Every board is made from a seed and checked by the game, so it can always be won. It runs in your browser on a phone or a computer, with nothing to install and no account.',
+    ],
+    tips: [
+      'Look at what is covered before you tap. A tile that sits on top of several others is usually worth taking early, because it frees more of the pile.',
+      'Pairs are good and loose singles are risky. Try to take a tile only when its picture already has a partner in the tray or a partner you can reach next.',
+      'Keep at least two slots empty. With five slots used, one unlucky tap can leave you with no safe move.',
+      'Do not start a new picture while another pair is waiting if you can finish the pair first. Finishing a trio gives all three slots back.',
+      'Use a hint when the board looks stuck. It shows a tile that leads to a win, not just a legal tap.',
+      'Shuffle is for a pile that has gone bad. It only keeps a new deal that can still be won, and you get two per level, so spend them when you are really stuck.',
+    ],
+    faq: [
+      { q: 'How do you play Tile Trio?', a: 'Tap a tile that has no tile on top of it. It moves into the seven-slot tray. When the tray holds three tiles with the same picture, they clear. Clear every tile on the board to finish the level.' },
+      { q: 'Which tiles can I tap?', a: 'Only uncovered tiles. A tile is covered when any tile on a higher layer overlaps it, even by half a tile. Covered tiles look darker. When you clear the tiles above them, they light up and become tappable.' },
+      { q: 'What happens when the tray fills up?', a: 'If all seven slots hold tiles and none of them form a trio, you lose one life. The tiles in the tray go back onto the board where they were, and the trios you already cleared stay cleared. You have three lives per level.' },
+      { q: 'Can every level be solved?', a: 'Yes. Each level is built backwards from a cleared board, so a winning order always exists, and the game checks it with a search before it counts as valid. Whether you find that order is up to you, but the level is never impossible from the start.' },
+      { q: 'What do hint, undo and shuffle do?', a: 'A hint highlights the next tile on a winning path and you get three per level. Undo takes your last pick back out of the tray and you get five. Shuffle deals new pictures to the tiles still on the board, keeps the layout, and you get two.' },
+      { q: 'How does the difficulty grow?', a: 'Level 1 has 3 pictures, 18 tiles and 2 layers. The number of pictures, the height of the stack, the tile count and how tightly the pictures are mixed all rise together, up to 10 pictures, 72 tiles and 5 layers. From level 50 the difficulty stays at that top setting and new boards keep coming.' },
+      { q: 'Is there a daily challenge?', a: 'Yes. The daily challenge is one board that is the same for every player that day, with a streak counter for playing on consecutive days.' },
+      { q: 'Can I play with a keyboard?', a: 'Yes. Press Tab to reach the board, use the arrow keys to move between uncovered tiles, and press Enter or Space to pick one. Every picture also has its own shape, so you do not need to tell colours apart.' },
+      { q: 'Is my progress saved?', a: 'Yes. Your next level, the levels you have cleared, your stars, your high score and your achievements are saved in your browser on the same device.' },
+    ],
+  },
+  lane: {
+    config: lane,
+    metaTitle: 'Lane Guard: Free Online Tower Defense Game',
+    metaDescription:
+      'Play Lane Guard free online. Build arrow, cannon and frost towers, upgrade them between waves and stop every enemy before it reaches your base.',
+    tagline: 'Short tower defense levels with real choices: where to build, what to upgrade, when to call the wave.',
+    genres: ['Tower defense', 'Strategy game', 'Wave defense'],
+    intro: [
+      'Lane Guard is a tower defense game for your phone or browser. Enemies enter at the top of a seven by ten map and walk one fixed path down to your base. You spend coins on towers placed on the open tiles beside the path, and you win a level by stopping every enemy in every wave. A level takes about two to five minutes, so it fits a short break.',
+      'There are three towers. The arrow tower shoots fast, the cannon fires slow shells that splash a group, and the frost tower slows every enemy in range so your other towers get more shots. Between waves you can upgrade each tower up to tier 3, sell one for most of its cost, or save coins for something bigger. You call each wave yourself, so you can take as long as you need to plan. The game is free, has no account and saves your progress in your browser.',
+    ],
+    tips: [
+      'Build where the path bends. A tower beside a corner or a U-turn can reach several stretches of the path at once, so its shots get more time on the enemies. The hint button points at the best open tile for the next tower.',
+      'Mix your towers early. A frost tower beside a cannon is strong: slowed enemies bunch up, and a splash shell hits all of them. Two arrow towers cover the fast runners that cannons miss.',
+      'Do not upgrade before you have enough towers to cover the path. A second tower on a good tile usually adds more than a tier 2 upgrade on the first. Once the path is covered, upgrades are the better use of coins.',
+      'Upgrades are locked while a wave is walking, but you can build and sell at any time. If a wave is going badly, a quick new tower near the exit can stop the last few leaks.',
+      'Save a few coins for the tanks. They first appear in wave 5, soak up many shots and cost the base two lives if they get through. Cannons and tier 3 arrow towers handle them best.',
+      'Boss levels come every fifth level. The Warlord has a lot of health and costs four base lives if it leaks, so put your frost towers near the end of the path, where it arrives with everything else already behind it.',
+    ],
+    faq: [
+      { q: 'How do you play Lane Guard?', a: 'Tap an open tile to choose a tower, build it with your coins, then press Start wave. Enemies walk down the path and your towers shoot them automatically. Stop every enemy in every wave to clear the level.' },
+      { q: 'What do the three towers do?', a: 'The arrow tower costs 50 coins and shoots fast at the enemy furthest along the path. The cannon costs 90, fires slowly and damages every enemy near its target. The frost tower costs 70 and slows every enemy in its range, which helps all your other towers.' },
+      { q: 'How do upgrades work?', a: 'Each tower has three tiers. An upgrade adds damage, a little range and faster shots, and costs more at each step. You can only upgrade between waves. Selling a tower at any time returns 70% of everything you spent on it.' },
+      { q: 'What happens when enemies get through?', a: 'Each enemy that reaches the end costs the base lives: one for a grunt or runner, two for a tank and four for the boss. The base starts with 10 lives, or 8 on later levels. If it reaches zero you lose one of your three 💧, the lane is cleared, the base is restored and you replay that wave with your towers and coins kept.' },
+      { q: 'How does the difficulty grow?', a: 'Level 1 has 6 waves, a long winding path and 200 starting coins. Later levels have shorter paths, up to 12 waves, more and tougher enemies and fewer starting coins. The curve stops rising at level 40. Past that, every level is a new map and wave mix at the same top difficulty.' },
+      { q: 'Can every level be won?', a: 'Yes. Every level is checked before you see it: the path must connect the top and bottom edges, there must be enough open tiles beside it, and a plain computer defender that only builds on the best tiles and upgrades must be able to win it.' },
+      { q: 'What does the hint do?', a: 'A hint highlights a good open tile and suggests a tower for it. You have three hints per level attempt, and it never builds anything for you.' },
+      { q: 'Is there a daily challenge?', a: 'Yes. The daily challenge is one stage that is the same for every player that day. Finish it on three days in a row for an achievement.' },
+      { q: 'Does it work on a phone and with a keyboard?', a: 'Yes. The map fits an upright phone and every action is a button. On a keyboard, arrow keys move the cursor, Enter opens a tile, 1, 2 and 3 build, U upgrades, S sells, N starts the next wave, F toggles double speed and P pauses.' },
+      { q: 'Is my progress saved?', a: 'Yes. Your next level, the levels you have cleared, your stars, your high score and your achievements are saved in your browser, so you can close the tab and continue later on the same device.' },
+    ],
+  },
+  ladder: {
+    config: ladder,
+    metaTitle: 'Word Ladder Climb: Free Online Word Puzzle',
+    metaDescription:
+      'Play Word Ladder Climb free online. Change one letter at a time to turn the start word into the target, like COLD to WARM. Fewer steps earn more stars.',
+    tagline: 'Change one letter at a time and climb from the start word to the target.',
+    genres: ['Word puzzle', 'Word ladder', 'Brain teaser'],
+    intro: [
+      'Word Ladder Climb is a word puzzle about small changes. You get a start word and a target word of the same length, and you move between them by changing exactly one letter at a time. Every word on the way has to be a real word. COLD, CORD, CARD, WARD, WARM is a ladder that turns cold into warm in four steps.',
+      'Each level has a shortest route, shown as par. Reach the target within two steps of par for three stars, and a longer wander costs you a life but never stops you from finishing. Ladders start with three easy letters and three steps, and grow to five letter words and routes of up to seven steps. It plays in your browser on a phone, tablet or computer, with a typing keyboard on screen, and there is nothing to install and no account to make.',
+    ],
+    tips: [
+      'Work from both ends. Look at the target word as well as the start, and ask which letters of your word have to change. Each step should fix one of them.',
+      'Change vowels as well as consonants. Swapping an A for an O often opens a whole new family of words that a consonant swap cannot reach.',
+      'Prefer common words. The game accepts a wide dictionary, but the shortest route usually runs through everyday words, so if you are reaching for something odd, step back.',
+      'A step that does not bring you closer is not wasted if it gets you out of a dead end. You have two extra steps over par before the stars drop.',
+      'Use a hint when you are stuck, not as a last resort. It names the next word on a shortest route from where you are right now, even if you have wandered off.',
+      'Undo is free to use and takes back your last word. Use it to retrace a wrong turn, and it also gives back any life that step cost.',
+    ],
+    faq: [
+      { q: 'How do you play Word Ladder Climb?', a: 'You start on one word and must reach the target word shown at the top. Type the next word and press Enter. It must be a real word that differs from your current word by exactly one letter. Keep climbing until you land on the target.' },
+      { q: 'How do I earn three stars?', a: 'Reach the target within two steps of par, the length of the shortest route, which is shown beside your step count. Three or more extra steps cost a life, and six or more cost a second one. You always keep at least one life, so a long route still finishes the level.' },
+      { q: 'What happens when I type a word that is not allowed?', a: 'Nothing is lost. The word shakes and a short message says why: it may not be a word, it may change more than one letter, or it may already be on your ladder. Delete it and try another.' },
+      { q: 'How long can the words be?', a: 'Words grow from three letters at level 1 to five letters in the later levels, and the shortest route grows from three steps to a cap of seven steps. After the hardest level the game keeps making new ladders at that same top difficulty.' },
+      { q: 'What does a hint do?', a: 'A hint shows the next word on a shortest route to the target from the word you are on now, and tells you which letter to change. You have three hints per level, and a hint never adds a step to your count.' },
+      { q: 'Can I take back a step?', a: 'Yes. Undo removes your last word, and gives back the life if that step had cost one. You have five undos per level.' },
+      { q: 'Is there a daily challenge?', a: 'Yes. The daily challenge is a medium difficulty ladder that is the same for every player on a given day. Finishing it keeps your daily streak going.' },
+      { q: 'Is my progress saved?', a: 'Yes. Your next level, the levels you cleared, your stars, your high score and your achievements are saved in your browser, so you can close the tab and continue later on the same device.' },
+    ],
+  },
+  dots: {
+    config: dots,
+    metaTitle: 'Dot Duel: Free Dots and Boxes Game vs Computer',
+    metaDescription:
+      'Play dots and boxes free online. Draw lines, close boxes and beat the computer on boards up to 7x7, or pass the device for a 2 player game. No sign up.',
+    tagline: 'Draw a line, close a box, and out-think the computer on grids up to 7 by 7.',
+    genres: ['Dots and boxes', 'Strategy game', 'Two player game'],
+    intro: [
+      'Dot Duel is the classic pencil and paper game of dots and boxes. A grid of dots sits on the screen. You and your opponent take turns drawing one line between two neighbouring dots. When a line closes the fourth side of a box, that box is yours, you score it, and you draw again. When every box is taken, or one player holds more than half of them, whoever has more boxes wins.',
+      'You play against the computer, level by level. Level 1 is a small 2 by 2 board against an easy opponent. The board grows a little at a time up to 7 by 7, the computer gets sharper, and fewer lines are drawn for you at the start. Prefer a friend? Switch to 2 players under the board and pass the device back and forth. Nothing to install and no account needed.',
+    ],
+    tips: [
+      'Avoid drawing the third side of any box. That hands the box to your opponent, and they get another turn as well. A line that leaves every box with two sides or fewer is a safe line.',
+      'Count the safe lines left. When they run out, the player to move must open a chain and give boxes away. Try to be the one who makes the last safe line.',
+      'When you have to open something, open the smallest chain. One box costs you one box. A long chain costs you the whole chain.',
+      'When you take a long chain, think before you take the last two boxes. Drawing the line at the far end instead leaves both for your opponent, but they must then open the next chain for you.',
+      'Take free boxes only after you have checked what you are leaving. Taking a box earns another line, and the position after your last capture is what you hand over.',
+      'Use a hint when you are stuck. It points at the line the strongest player would draw and tells you why, and the hint never draws for you.',
+    ],
+    faq: [
+      { q: 'How do you play dots and boxes?', a: 'Players take turns drawing a line between two neighbouring dots. If your line completes the fourth side of a box, you take that box and draw again. When all the boxes are taken, the player with the most boxes wins.' },
+      { q: 'How do I win a level?', a: 'Take more boxes than the computer. The level ends as soon as one of you has more than half of the boxes, because the result can no longer change. A win clears the level and earns stars based on the lives you have left.' },
+      { q: 'What happens if the computer wins or we draw?', a: 'If the computer wins, you lose a life and replay the same board. If you lose all three lives the level starts over. A draw can only happen on boards with an even number of boxes, and it is replayed without costing a life.' },
+      { q: 'Can I play with a friend?', a: 'Yes. Choose 2 players under the board and take turns on the same device. A game between two people does not count towards your levels or stars. Online rooms are not part of this game.' },
+      { q: 'How does the computer play?', a: 'The easy computer draws lines mostly at random but avoids handing you a box when it can, and now and then misses a box it could take. The medium computer always takes boxes and opens the smallest chain when it has to open one. The hard computer also counts chains, can keep control by leaving the last two boxes of a chain, and solves small endgames exactly.' },
+      { q: 'What do the pre-drawn lines mean?', a: 'Each level starts with a few grey lines already on the board. They are different for each level and no box ever starts with three sides, so nobody gets a free box. Higher levels start with fewer lines, so there is more to fight over.' },
+      { q: 'Is there a daily challenge?', a: 'Yes. The daily challenge is one board that is the same for every player that day. Finish it on three days in a row for an achievement.' },
+      { q: 'How do I play on a keyboard?', a: 'Click the board or press Tab to focus it. Arrow keys move the cursor between lines, O switches between horizontal and vertical lines, and Space or Enter draws the line under the cursor.' },
+      { q: 'Is my progress saved?', a: 'Yes. Your next level, the levels you have cleared, your stars, your high score and your achievements are saved in your browser, so you can close the tab and continue later on the same device.' },
+    ],
+  },
+  snake: {
+    config: snake,
+    metaTitle: 'Neon Serpent: Free Online Snake Game With Levels',
+    metaDescription:
+      'Play Neon Serpent free online. Steer a glowing snake through 40 mazes with portals and moving hazards, eat orbs and grow. Swipe or use arrow keys. No download.',
+    tagline: 'A classic snake game with real levels, portals and moving hazards.',
+    genres: ['Snake game', 'Arcade game', 'Maze game'],
+    intro: [
+      'Neon Serpent is a snake game built around levels. You steer a glowing serpent around a maze, eat orbs and grow. When the snake reaches the target length at the top of the screen, the stage is cleared and the next one begins. Level 1 is an open field that asks for six cells. By level 40 you are weaving through a seventeen by seventeen maze of walls, portals and patrolling hazards at nearly twice the speed, and the target is thirty cells.',
+      'Hitting a wall, the edge of the board, a hazard or your own body costs a life and restarts the stage. The stage waits for your first turn, so you are never caught out by the clock. On a phone you can swipe on the board or use the stick below it, and on a computer you use the arrow keys or WASD. Turns are queued, so two quick presses make two corners. Every maze is drawn from a seed, so level 12 is the same for everyone, and an endless run is there when you just want to see how long you can get.',
+    ],
+    tips: [
+      'Plan one corner ahead. Press your next turn a moment early: it is held in a short queue and happens on the next step, which is how you take tight corners cleanly.',
+      'Keep to the edges of open space and leave the middle free for turning. A snake that runs along a wall has room to loop back, while one that cuts through the centre often boxes itself in.',
+      'Your tail tip moves out of the way as you move, so following it closely is safe. Turning into the middle of your body is not.',
+      'Look at a portal pair before you use it. You leave the partner ring moving the same way, so check there is open space beyond the exit and no wall right after it.',
+      'Hazards walk a short lane back and forth and move more slowly than you. Watch one full patrol, then cross its lane when it is at the far end.',
+      'Use a hint when the board is crowded. It lights the shortest safe route to the orb, around your body and any hazard, for a few seconds.',
+    ],
+    faq: [
+      { q: 'How do I play Neon Serpent?', a: 'Steer the snake to eat the glowing orbs. Each orb adds one cell, and when you reach the target length for the level the stage is cleared. Swipe on the board or use the on-screen stick on a phone, or press the arrow keys or WASD on a computer. The stage starts with your first turn.' },
+      { q: 'What ends a run?', a: 'Hitting a wall, the edge of the board, a moving hazard or your own body. Each crash costs one of your three lives and restarts the stage from the beginning with the same maze and the same orbs. Lose all three and you can retry the level, use a banked extra life, or return to the menu.' },
+      { q: 'How do portals work?', a: 'Portals are glowing rings that come in pairs. When the snake enters one it appears at the partner ring and keeps moving in the same direction. They first appear on level 8 and later levels have two pairs.' },
+      { q: 'How do the hazards move?', a: 'A hazard walks back and forth along a short straight lane and turns around at each end. It moves once every two or three snake steps, so it is slower than you. Touching one with the snake head ends the run. They first appear on level 6.' },
+      { q: 'Can I turn around instantly?', a: 'No. You cannot turn straight back into your own body. You can queue two turns, so pressing two directions in quick succession gives you two corners on consecutive steps.' },
+      { q: 'Does the game get harder?', a: 'Yes, gradually. Each level raises the speed, the number of walls, the number of portals and hazards and the target length by a small step, up to level 40. Every level after that is a new maze at the same top settings, so the difficulty never climbs beyond it.' },
+      { q: 'What is the endless run?', a: 'A run with no target length. You play on a mid-difficulty maze and the snake speeds up every few orbs, up to the same top speed as level 40. The run ends when you are out of lives, and your best score is saved.' },
+      { q: 'Can I pause?', a: 'Yes. Press P or Escape, or use the Pause button. The game also pauses by itself when you switch tabs, so nothing happens while you are away.' },
+      { q: 'Is my progress saved?', a: 'Yes. Your next level, your stars, your high score and your achievements are saved in your browser, so you can close the tab and continue later on the same device.' },
     ],
   },
   rooftop: {

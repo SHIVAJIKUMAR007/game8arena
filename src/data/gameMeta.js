@@ -30,6 +30,11 @@ const meta = {
   swarm: { difficulty: 'Medium', isNew: true },
   rooftop: { difficulty: 'Medium', isNew: true },
   reaction: { difficulty: 'Easy', isNew: true },
+  dots: { difficulty: 'Medium', isNew: true },
+  tiles: { difficulty: 'Medium', isNew: true },
+  lane: { difficulty: 'Hard', isNew: true },
+  snake: { difficulty: 'Medium', isNew: true },
+  ladder: { difficulty: 'Medium', isNew: true },
 }
 
 export const gameMeta = id => meta[id] || {}

@@ -1,0 +1,66 @@
+/* Dot Duel: lines and boxes use the shared --g-* tokens, so the paper, midnight and colour-blind themes all work.
+   Player 1 is the accent colour, player 2 the warning colour, and boxes also carry a letter so colour is never the
+   only signal. */
+.dd-root {
+  width: 100%; height: 100%; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 8px 6px;
+  box-sizing: border-box;
+}
+.dd-score {
+  flex: none; width: 100%; max-width: 560px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: .95rem; font-weight: 600; color: var(--g-ink);
+}
+.dd-side { padding: 3px 10px; border-radius: 999px; border: 2px solid transparent; font-variant-numeric: tabular-nums; }
+.dd-side b { margin-left: 4px; font-size: 1.15em; }
+.dd-side.p1 { color: var(--g-accent); }
+.dd-side.p2 { color: var(--g-warn); }
+.dd-side.on { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
+.dd-vs { font-size: .8rem; font-weight: 500; opacity: .7; text-transform: capitalize; text-align: center; }
+
+.dd-stage { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 640px; }
+.dd-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none;
+  font-family: inherit;
+}
+.dd-svg:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; border-radius: 8px; }
+
+.dd-dot { fill: var(--g-ink); }
+.dd-edge { stroke-linecap: round; fill: none; }
+.dd-edge.open { stroke: color-mix(in srgb, var(--g-ink) 16%, transparent); stroke-width: .06; stroke-dasharray: .06 .12; }
+.dd-edge.open.hint { stroke: var(--g-warn); stroke-width: .16; stroke-dasharray: none; animation: dd-pulse 1s ease-in-out infinite; }
+.dd-edge.p1 { stroke: var(--g-accent); stroke-width: .14; }
+.dd-edge.p2 { stroke: var(--g-warn); stroke-width: .14; }
+.dd-edge.pre { stroke: color-mix(in srgb, var(--g-ink) 55%, transparent); stroke-width: .12; }
+.dd-edge.last { stroke-width: .2; }
+.dd-hit { stroke: transparent; stroke-width: .55; stroke-linecap: round; cursor: pointer; }
+@media (hover: hover) { .dd-hit:hover { stroke: color-mix(in srgb, var(--g-accent) 22%, transparent); } }
+.dd-cursor { stroke: var(--g-accent); stroke-width: .3; stroke-linecap: round; opacity: 0; pointer-events: none; }
+.dd-svg:focus-visible .dd-cursor { opacity: .3; }
+
+.dd-box rect { stroke: none; }
+.dd-box.p1 rect { fill: color-mix(in srgb, var(--g-accent) 28%, transparent); }
+.dd-box.p2 rect { fill: color-mix(in srgb, var(--g-warn) 32%, transparent); }
+.dd-box text { font-size: .42px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+.dd-box.p1 text { fill: var(--g-accent); }
+.dd-box.p2 text { fill: var(--g-warn); }
+.dd-box { animation: dd-pop .28s ease-out; transform-box: fill-box; transform-origin: center; }
+
+.dd-controls { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.dd-status { margin: 0; min-height: 1.4em; font-size: .95rem; font-weight: 600; text-align: center; color: var(--g-ink); }
+.dd-status.win { color: var(--g-accent); }
+.dd-status.loss { color: var(--g-bad); }
+.dd-mode { display: inline-flex; border: 2px solid color-mix(in srgb, var(--g-ink) 25%, transparent); border-radius: 999px; overflow: hidden; }
+.dd-mode button {
+  font: inherit; font-size: .9rem; font-weight: 600; padding: 6px 14px; border: 0; background: transparent; color: var(--g-ink);
+  cursor: pointer; min-height: 36px;
+}
+.dd-mode button.on { background: var(--g-accent); color: var(--g-panel); }
+.dd-mode button:focus-visible { outline: 2px solid var(--g-accent); outline-offset: -2px; }
+
+@keyframes dd-pulse { 50% { opacity: .45; } }
+@keyframes dd-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .dd-box, .dd-edge.open.hint { animation: none; }
+}

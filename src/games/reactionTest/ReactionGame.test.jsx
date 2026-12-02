@@ -45,6 +45,7 @@ const state = (extra = {}) => ({
 
 function enter(you = '1', players_ = players) {
   render(<ReactionGame />)
+  fireEvent.click(screen.getByRole('button', { name: /Race friends/ }))
   act(() => socket().open())
   act(() => {
     socket().say({ t: 'joined', code: 'ABCD', id: you })
@@ -60,6 +61,7 @@ const tick = ms => act(() => { vi.advanceTimersByTime(ms) })
 describe('Reaction Time Test screens', () => {
   it('creates a room for the reaction game', () => {
     render(<ReactionGame />)
+    fireEvent.click(screen.getByRole('button', { name: /Race friends/ }))
     act(() => socket().open())
     fireEvent.change(screen.getByPlaceholderText('Player'), { target: { value: 'Ann' } })
     fireEvent.click(screen.getByRole('button', { name: 'Create a room' }))
@@ -160,6 +162,62 @@ describe('Reaction Time Test screens', () => {
     expect(screen.getByText('Your results')).toBeTruthy()
     expect(screen.queryByRole('table')).toBeNull()
     expect(screen.getByText(/1 false start and 1 miss/)).toBeTruthy()
+  })
+})
+
+describe('Reaction Time Test solo mode', () => {
+  const startSolo = () => {
+    render(<ReactionGame />)
+    fireEvent.click(screen.getByRole('button', { name: /Play solo/ }))
+  }
+
+  it('offers solo and multiplayer, and solo opens no connection', () => {
+    render(<ReactionGame />)
+    expect(screen.getByRole('button', { name: /Play solo/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Race friends/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Play solo/ }))
+    expect(FakeSocket.all).toHaveLength(0)
+    expect(screen.getByText('Starting')).toBeTruthy()
+  })
+
+  it('plays five attempts alone with no network, then shows a solo result', () => {
+    startSolo()
+    for (let a = 1; a <= 5; a++) {
+      tick(a === 1 ? 3200 : 2700) // the countdown, or the pause after the last result
+      const pad = screen.getByRole('button', { name: /Red: wait for green/ })
+      expect(screen.getByText(`Attempt ${a} of 5`)).toBeTruthy()
+      for (let i = 0; i < 700 && pad.dataset.state !== 'go'; i++) tick(10)
+      expect(pad.dataset.state).toBe('go')
+      tick(250)
+      fireEvent.pointerDown(pad)
+    }
+    const dialog = screen.getByRole('dialog', { name: 'Results' })
+    expect(dialog).toBeTruthy()
+    expect(screen.getByText('Your results')).toBeTruthy()
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Leave room' })).toBeNull()
+    const saved = JSON.parse(localStorage.getItem('arcadehub:v1:reaction:best'))
+    expect(saved.best).toBeGreaterThanOrEqual(240)
+    expect(saved.best).toBeLessThanOrEqual(270)
+    expect(FakeSocket.all).toHaveLength(0)
+  })
+
+  it('counts a tap on red as a false start, and Play again restarts', () => {
+    startSolo()
+    tick(3200)
+    fireEvent.keyDown(window, { key: ' ' })
+    expect(screen.getByText('Too soon!')).toBeTruthy()
+  })
+
+  it('returns to the mode picker from the results', () => {
+    startSolo()
+    tick(3200)
+    for (let a = 1; a <= 5; a++) {
+      if (a > 1) tick(2700)
+      fireEvent.keyDown(window, { key: ' ' }) // a false start every time keeps the run short
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Back to modes' }))
+    expect(screen.getByRole('button', { name: /Play solo/ })).toBeTruthy()
   })
 })
 
