@@ -272,7 +272,12 @@
 .sf-pad { display: flex; flex-direction: column; gap: 0.5em; pointer-events: none; }
 .sf-pad.r { align-items: flex-end; }
 .sf-pad .mv, .sf-pad .ac { display: flex; gap: 0.5em; }
-.sf-pad.both .ac { flex-wrap: wrap; width: 12em; }
+/* movement stick (platform Joystick); in versus each pad is a row with the stick on the outer edge */
+.sf-stick { width: 7.5em; height: 7.5em; }
+.sf-pad.both { flex-direction: row; align-items: flex-end; }
+.sf-pad.both.r { flex-direction: row-reverse; }
+.sf-pad.both .sf-stick { width: 6.5em; height: 6.5em; }
+.sf-pad.both .ac { flex-wrap: wrap; width: 8em; }
 .sf-pad.r.ac .ac { width: 13.5em; justify-content: flex-end; flex-wrap: wrap; }
 .sf-t {
   pointer-events: auto; touch-action: none; width: 3.4em; height: 3.4em; border: 3px solid rgb(255 255 255 / 0.85); border-radius: 50%;

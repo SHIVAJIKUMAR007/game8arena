@@ -388,7 +388,9 @@ main {
   .screen {
     aspect-ratio: auto;
     height: 78vh;
-    min-height: 460px;
+    /* Fill the phone under the header and the back/full-screen bar; dvh follows the browser's address bar. */
+    height: calc(100dvh - 136px);
+    min-height: 420px;
   }
   .side {
     display: none;

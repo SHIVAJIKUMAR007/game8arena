@@ -1,8 +1,10 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { games } from '../data/games'
 import { gameCategories } from '../data/gameCategories'
 import ErrorBoundary from '../platform/ui/ErrorBoundary'
+import GameScreen, { FullscreenButton } from '../platform/ui/GameScreen'
+import { useFullscreen } from '../platform/viewport'
 import { totalStars, useProgress } from '../platform/progress'
 import { pickDaily } from '../platform/daily'
 import { recordPlay } from '../platform/plays'
@@ -16,6 +18,8 @@ export default function GamePage() {
   const game = games.find(g => g.id === id)
   const progress = useProgress(id)
   const known = Boolean(game)
+  const screenRef = useRef(null)
+  const fs = useFullscreen(screenRef, { orientation: game?.orientation })
   useEffect(() => {
     if (known) recordPlay(id)
   }, [id, known])
@@ -29,9 +33,12 @@ export default function GamePage() {
       {/* The landing page (/games/:id) is the one we want ranked; the bare game screen stays out of the index
           so the two don't compete for the same searches. */}
       <Seo title={`Play ${game.title} free online`} description={game.description} path={playPath(id)} noindex />
-      <Link to="/" className="back">← All games</Link>
+      <div className="game-bar">
+        <Link to="/" className="back">← All games</Link>
+        {Game ? <FullscreenButton fs={fs} /> : null}
+      </div>
       <div className="game-layout">
-        <div className="screen">
+        <GameScreen ref={screenRef} game={game} fs={fs}>
           {Game ? (
             <ErrorBoundary key={game.id}>
               <Suspense fallback={<div className="loading">Loading {game.title}…</div>}>
@@ -45,7 +52,7 @@ export default function GamePage() {
               <p>Coming soon!</p>
             </div>
           )}
-        </div>
+        </GameScreen>
         <aside className="side">
           <h2>{game.title}</h2>
           {gameCategories(game).map(c => <span className="tag" key={c}>{c}</span>)}

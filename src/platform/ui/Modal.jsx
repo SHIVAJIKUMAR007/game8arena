@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { usePortalTarget } from '../viewport'
 
 export default function Modal({ title, onClose, children }) {
   const ref = useRef(null)
+  // Inside the full-screen game while one is full screen, otherwise on <body>.
+  const target = usePortalTarget() || document.body
 
   useEffect(() => {
     const prev = document.activeElement
@@ -25,6 +28,6 @@ export default function Modal({ title, onClose, children }) {
         <div className="md-body">{children}</div>
       </div>
     </div>,
-    document.body
+    target
   )
 }

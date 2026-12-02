@@ -90,3 +90,85 @@
   .lg-hud { font-size: .8rem; }
   .lg-info { text-align: left; }
 }
+
+/* ───── Game screen: full screen, rotate prompt, on-screen stick (gs-) ─────
+   Used by platform/ui/GameScreen.jsx and platform/ui/Joystick.jsx on every /play/:id page. */
+.game-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); max-width: 1100px; margin: 0 auto var(--s-3); }
+.game-bar .back { margin-bottom: 0; padding: var(--s-2) 0; }
+.gs-fs-btn {
+  display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--panel); color: var(--text);
+  font: 600 var(--fs-sm) / 1 var(--font-body); cursor: pointer; transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.gs-fs-btn:hover { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+.gs-fs-btn svg { color: var(--cyan); }
+
+/* Full screen. Native full screen sizes the element itself; the CSS fallback pins it over the viewport. */
+.screen[data-fullscreen] {
+  aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; background: #000;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.screen[data-fullscreen='native'] { width: 100%; height: 100%; }
+.screen[data-fullscreen='immersive'] { position: fixed; inset: 0; z-index: 60; width: auto; height: 100dvh; min-height: 0; }
+.gs-scroll-lock, .gs-scroll-lock body { overflow: hidden; overscroll-behavior: none; }
+
+/* The way out of full screen: a tab on the left edge, half way down, clear of the HUDs in the corners and of the
+   thumb controls at the bottom. */
+.gs-exit {
+  position: absolute; left: env(safe-area-inset-left); top: 50%; z-index: 40; transform: translateY(-50%);
+  display: grid; place-items: center; width: 32px; height: 48px; padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.25); border-left: 0; border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: rgb(11 11 26 / 0.55); color: #fff; opacity: 0.6; cursor: pointer;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: opacity var(--dur-1) var(--ease), width var(--dur-1) var(--ease);
+}
+.gs-exit:hover, .gs-exit:focus-visible { opacity: 1; width: 40px; }
+
+/* Turn-your-phone prompt for landscape games held upright. */
+.gs-rotate {
+  position: absolute; inset: 0; z-index: 45; display: grid; place-items: center; padding: var(--s-5);
+  background: radial-gradient(ellipse at 50% 35%, rgb(34 211 238 / 0.14), transparent 60%), rgb(11 11 26 / 0.94);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.gs-rotate-card { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); max-width: 320px; text-align: center; color: var(--text); }
+.gs-rotate-card h2 { margin: 0; font: 800 var(--fs-lg) / 1.15 var(--font-display); }
+.gs-rotate-card p { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.5; }
+.gs-rotate-phone { position: relative; width: 48px; height: 80px; margin-bottom: var(--s-2); border: 3px solid var(--cyan); border-radius: 10px; box-shadow: var(--glow-cyan); animation: gs-turn 2.4s var(--ease) infinite; }
+.gs-rotate-phone span { position: absolute; left: 50%; bottom: 6px; width: 12px; height: 3px; border-radius: 2px; background: var(--cyan); transform: translateX(-50%); }
+@keyframes gs-turn { 0%, 20% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+.gs-rotate-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); width: 100%; min-height: 48px; margin-top: var(--s-2);
+  border: 0; border-radius: var(--r-pill); background: var(--neon); color: #fff; font: 800 var(--fs-base) / 1 var(--font-display);
+  box-shadow: var(--glow-neon), inset 0 1px 0 rgb(255 255 255 / 0.35); cursor: pointer;
+}
+.gs-rotate-skip { min-height: 44px; padding: 0 var(--s-4); border: 0; background: none; color: var(--muted); font: 600 var(--fs-sm) / 1 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* On-screen analog stick. Games size it with width/height (or font-size if they use em). */
+.gs-stick {
+  position: relative; display: grid; place-items: center; flex: none; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.06) 0 40%, rgb(255 255 255 / 0.14) 70%);
+  border: 2px solid rgb(255 255 255 / 0.4); box-shadow: inset 0 0 18px rgb(0 0 0 / 0.35);
+  pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.gs-stick-knob {
+  width: 44%; height: 44%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.95), rgb(210 220 255 / 0.7));
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4), inset 0 -3px 6px rgb(0 0 0 / 0.15);
+  transition: transform 90ms var(--ease);
+}
+.gs-stick[data-active] { border-color: rgb(255 255 255 / 0.75); }
+.gs-stick[data-active] .gs-stick-knob { transition: none; }
+
+/* A phone on its side: drop the page chrome so the game gets the whole height. */
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  body:has(.game-page) .header { position: static; }
+  main:has(.game-page) { padding: 0 8px 8px; }
+  .game-page .game-bar { margin-bottom: 4px; }
+  .game-page .game-layout { grid-template-columns: 1fr; }
+  .game-page .side { display: none; }
+  .game-page .screen:not([data-fullscreen]) { aspect-ratio: auto; height: calc(100dvh - 8px); min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-rotate-phone { animation: none; transform: rotate(-90deg); }
+  .gs-stick-knob { transition: none; }
+}
+:root[data-reduced-motion='1'] .gs-rotate-phone { animation: none; transform: rotate(-90deg); }

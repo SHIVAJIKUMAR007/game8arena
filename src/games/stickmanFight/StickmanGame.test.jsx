@@ -118,6 +118,25 @@ describe('Stickman Fight matches', () => {
     expect(screen.getByRole('button', { name: 'Jump' })).toBeTruthy()
   })
 
+  it('touch players move with a joystick instead of arrow buttons', () => {
+    render(<StickmanGame />)
+    fireEvent.click(btn(/Single Player/))
+    const stick = screen.getByRole('group', { name: /Movement stick: push up to jump, down to block/ })
+    expect(screen.queryByRole('button', { name: 'Move left' })).toBeNull()
+    stick.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 })
+    expect(() => {
+      fireEvent.pointerDown(stick, { pointerId: 1, clientX: 100, clientY: 50 })
+      fireEvent.pointerMove(stick, { pointerId: 1, clientX: 50, clientY: 0 })
+      fireEvent.pointerUp(stick, { pointerId: 1 })
+    }).not.toThrow()
+  })
+
+  it('local versus gives each player their own stick', () => {
+    render(<StickmanGame initialMode="versus" />)
+    fireEvent.click(btn('Start Fight'))
+    expect(screen.getAllByRole('group', { name: /Movement stick/ })).toHaveLength(2)
+  })
+
   it('pause menu offers resume, restart, settings and quit', () => {
     render(<StickmanGame />)
     fireEvent.click(btn(/Single Player/))

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { track } from '../../platform/analytics'
 import { updateProgress } from '../../platform/progress'
 import { useSettings } from '../../platform/settings'
+import Joystick from '../../platform/ui/Joystick'
 import { Customize, LevelSelect, MainMenu, SettingsPanel, VersusSetup } from './Screens'
 import { music, sfx, unlockAudio } from './audio'
 import { ARENA_ORDER, ARENAS, H, WEAPONS, W, colorHex } from './data'
@@ -68,15 +69,34 @@ function TouchBtn({ eng, player, action, children, label, cls = '' }) {
   )
 }
 
+/** Movement stick: left/right walk, a push up jumps (flick up again to double jump), a pull down blocks.
+ *  The same moves as A, D, W and S on the keyboard. Only directions that change are sent to the engine, so the
+ *  Jump and Block buttons can still be held on their own. */
+function TouchStick({ eng, player }) {
+  const prev = useRef({ left: false, right: false, jump: false, block: false })
+  const onChange = s => {
+    const next = { left: s.left, right: s.right, jump: s.up, block: s.down }
+    for (const k of Object.keys(next)) {
+      if (next[k] !== prev.current[k]) eng.current?.setTouch(player, k, next[k])
+    }
+    prev.current = next
+  }
+  return (
+    <Joystick
+      onDirections
+      onChange={onChange}
+      className="sf-stick"
+      upThreshold={0.55}
+      downThreshold={0.6}
+      label={`Movement stick${player ? ' (player 2)' : ''}: push up to jump, down to block`}
+    />
+  )
+}
+
 function TouchPad({ eng, player, side, parts = 'both' }) {
   return (
     <div className={`sf-pad ${side} ${parts}`}>
-      {parts !== 'ac' ? (
-        <div className="mv">
-          <TouchBtn eng={eng} player={player} action="left" label={`Move left${player ? ' (player 2)' : ''}`}>◀</TouchBtn>
-          <TouchBtn eng={eng} player={player} action="right" label={`Move right${player ? ' (player 2)' : ''}`}>▶</TouchBtn>
-        </div>
-      ) : null}
+      {parts !== 'ac' ? <TouchStick eng={eng} player={player} /> : null}
       {parts !== 'mv' ? (
         <div className="ac">
           <TouchBtn eng={eng} player={player} action="jump" label="Jump" cls="jump">⤒</TouchBtn>
