@@ -35,6 +35,7 @@ import { config as lane } from '../games/laneGuard/config'
 import { config as ladder } from '../games/wordLadder/config'
 import { config as dots } from '../games/dotDuel/config'
 import { config as snake } from '../games/neonSerpent/config'
+import { config as ludo } from '../games/fourCornersLudo/config'
 import { gameGuides } from './gameGuides'
 
 export const gameContent = {
@@ -940,6 +941,38 @@ export const gameContent = {
       { q: 'What is the endless run?', a: 'A run with no target length. You play on a mid-difficulty maze and the snake speeds up every few orbs, up to the same top speed as level 40. The run ends when you are out of lives, and your best score is saved.' },
       { q: 'Can I pause?', a: 'Yes. Press P or Escape, or use the Pause button. The game also pauses by itself when you switch tabs, so nothing happens while you are away.' },
       { q: 'Is my progress saved?', a: 'Yes. Your next level, your stars, your high score and your achievements are saved in your browser, so you can close the tab and continue later on the same device.' },
+    ],
+  },
+  ludo: {
+    config: ludo,
+    metaTitle: 'Ludo Online: Free Game vs Computer or Friends',
+    metaDescription:
+      'Play Ludo free online. Roll a 6, race four tokens home and send rivals back to base. Play the computer, share one screen, or open a room for 2 to 4 players.',
+    tagline: 'Roll the die, race four tokens home and send your rivals back to base.',
+    genres: ['Ludo', 'Board game', 'Dice game', 'Race game'],
+    intro: [
+      'Four Corners Ludo is the classic dice and race board game for two to four players. Each player owns four tokens in a coloured base. Roll a 6 to bring a token out, move it around the ring by the number on the die, climb your own home column and land in the middle with the exact roll. The first player to bring all four tokens home wins.',
+      'There are three ways to play. Choose the computer and face one to three opponents straight away. Choose pass and play and share one phone, tablet or computer between friends, with the board turning to whoever holds the turn. Or open an online room, share the four letter code, and let friends join from their own devices. Empty seats in a room can be filled with computer players, so a game never waits for a fourth person. Nothing to install and no account to make.',
+    ],
+    tips: [
+      'Bring tokens out early. Every 6 is worth the most when it opens a new token, because a single token alone can only move as far as one die at a time.',
+      'Stand on stars. The star squares and every start square are safe, so a token resting there cannot be captured. Hop between stars when opponents are close behind.',
+      'Look behind you before you look ahead. An opponent token one to six squares behind yours can hit you with one roll, and the glow on your tokens already tells you which moves are legal, so use the extra thought on which of them is safe.',
+      'Capture when it also helps you. Sending a far travelled token home costs your opponent the most, so a capture of a token deep into its lap is usually worth more than a few extra squares of your own.',
+      'Save your closest tokens for the exact roll. A token near home needs the precise number, so keep a second token in play that can use the other rolls.',
+      'In an online room, keep an eye on the clock. If you take more than 30 seconds the game plays your turn for you, and if you leave, a computer takes your seat.',
+    ],
+    faq: [
+      { q: 'How do you play Ludo?', a: 'Each player has four tokens in a base. Roll a 6 to bring one onto your start square, then move tokens around the ring by the number you roll. Land exactly on an opponent to send that token back to its base. After a full lap a token enters its own coloured column and needs the exact roll to reach the middle. The first player with all four tokens home wins.' },
+      { q: 'How many players can play?', a: 'Two to four seats. Each seat is a person or a computer. Against the computer you play with one to three opponents, pass and play takes two to four people on one device, and an online room holds up to four seats in total, counting any computer players.' },
+      { q: 'Can I play Ludo alone?', a: 'Yes. Choose Play the computer, pick one to three opponents and start at once. The computer prefers captures, then getting tokens home or out of its base, then safe squares, then plain progress.' },
+      { q: 'When do I get another turn?', a: 'After a 6, after you capture an opponent’s token, and after one of your tokens reaches the middle. A 6 is also the only roll that brings a token out of the base. After you move you roll again, and if nothing can move with your roll, the turn passes on its own.' },
+      { q: 'What happens if I roll three 6s in a row?', a: 'The third 6 cancels the streak. Every move made by the first two 6s is undone, including any captures, the board goes back to how it was before your first 6, and your turn passes. A roll between the sixes, even a bonus turn, starts the count again.' },
+      { q: 'Which squares are safe?', a: 'The star squares and each colour’s start square. A token standing on one cannot be captured, and a token landing there does not capture anyone. A token inside its own home column can never be captured either.' },
+      { q: 'Do I need an exact roll to finish?', a: 'Yes. A token in your home column can only move if the roll does not take it past the middle. A token that cannot use the roll stays where it is, and you can move another token instead.' },
+      { q: 'How do online rooms with computer players work?', a: 'One player creates a room and shares the four letter code. The host chooses how many computer players to add, and friends take seats before the computers do. If a friend leaves during the game, a computer takes over their seat so the game keeps going.' },
+      { q: 'What happens if a player stops responding online?', a: 'Each turn has a 30 second timer. When it runs out the game rolls or moves for that player, and after two idle turns in a row it plays their turns after only five seconds until they act again.' },
+      { q: 'Is the dice roll fair?', a: 'Yes. The dice are rolled by the game, not by the players, and each face has the same chance. In an online room the host’s game rolls them, and every player sees the same result.' },
     ],
   },
   rooftop: {

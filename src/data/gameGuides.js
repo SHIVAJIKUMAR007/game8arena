@@ -198,6 +198,37 @@ export const gameGuides = {
     },
   ],
 
+  ludo: [
+    {
+      heading: 'The rules in two minutes',
+      body: [
+        'The board is a ring of 52 squares with four coloured bases in the corners. Every player has four tokens that start in their base. A token leaves the base only on a 6, and it lands on your colour’s start square. After that it moves clockwise by the number on the die. A 6 also gives you another turn, so a good run of sixes can change a game quickly. So does a capture, and so does bringing a token home: send an opponent’s token back or land in the middle and you roll again. There is a catch. Three 6s in a row cancel everything those rolls did and end your turn, so a long streak is a gamble.',
+        'After a full lap, your token turns off the ring into your own coloured column of five squares and then into the middle. It needs the exact number to land in the middle, so a token close to home often waits for the right roll while your other tokens use the numbers it cannot. The first player to bring all four tokens home wins the game.',
+      ],
+    },
+    {
+      heading: 'Captures and safe squares',
+      body: [
+        'If your token lands exactly on a square holding an opponent’s token, that token goes back to its base and its owner needs another 6 to start again. This is the heart of the game, and it is why timing matters as much as speed.',
+        'Some squares are safe. Every colour’s start square and the star square eight steps after it cannot be used to capture, and a token resting there cannot be hit. Your home column is safe too, because only you can enter it. When opponents sit one to six squares behind your token, stepping onto a star or into your column is usually the best move on the board.',
+      ],
+    },
+    {
+      heading: 'Three ways to play',
+      body: [
+        'Against the computer you take one seat and one to three computer players take the others. The computer follows a simple order of preference. It captures when it can, then brings a token home or out of its base, then moves to a safe square or away from danger, and otherwise advances. It never cheats and never sees the dice before it rolls, so it can be beaten with careful play.',
+        'Pass and play is for friends in the same room. The screen always shows the board from the point of view of the player whose turn it is, and the status line names who should roll. Online rooms work like the other multiplayer games here. One player creates a room, shares the four letter code, and friends join from their own devices. The host can add computer players to fill empty seats, and a computer also takes over any seat whose player leaves, so nobody has to abandon a game halfway.',
+      ],
+    },
+    {
+      heading: 'Playing well',
+      body: [
+        'Open with options. Bringing a second token out on a 6 gives you a choice on every later roll, and choices are what let you hit an opponent or escape one. Avoid leaving a lone token within six squares in front of an opponent unless it is on a star.',
+        'Count the squares before you move. A capture is only possible when the roll matches the distance exactly, so check each opponent token near yours and ask what number would hit you. When you are ahead, play safe: hop from star to star and keep tokens off ordinary squares near rivals. When you are behind, hunt the leader’s token that has travelled the farthest, because sending it home costs them the most.',
+      ],
+    },
+  ],
+
   reaction: [
     {
       heading: 'What the test measures',

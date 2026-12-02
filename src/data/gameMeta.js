@@ -35,6 +35,7 @@ const meta = {
   lane: { difficulty: 'Hard', isNew: true },
   snake: { difficulty: 'Medium', isNew: true },
   ladder: { difficulty: 'Medium', isNew: true },
+  ludo: { difficulty: 'Easy', isNew: true },
 }
 
 export const gameMeta = id => meta[id] || {}
