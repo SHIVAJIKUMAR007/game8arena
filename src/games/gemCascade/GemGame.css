@@ -1,0 +1,134 @@
+/* Gem Cascade. The board is a dark velvet jewel tray in every theme (gems are fixed art and read best on it);
+   the goal card, moves counter and messages use the shared --g-* tokens so paper, dark and colour-blind themes hold. */
+.gc-root { width: 100%; height: 100%; min-height: 0; overflow: hidden; container-type: size; user-select: none; -webkit-user-select: none; }
+.gc-wrap {
+  --bw: max(240px, min(100cqw - 16px, 100cqh - 112px, 560px));
+  --tray: #1d1233; --tray-hi: #2c1d4d; --rim: #d8a84a;
+  position: relative; width: 100%; height: 100%; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 4px 8px;
+}
+
+/* ───── Goal card + moves ───── */
+.gc-top { flex: none; width: var(--bw); display: flex; gap: 8px; align-items: stretch; }
+.gc-goal {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 8px;
+  background: var(--g-panel); color: var(--g-ink); border-radius: 14px;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--g-ink) 18%, transparent), 0 4px 14px color-mix(in srgb, var(--g-ink) 12%, transparent);
+}
+.gc-goal-icon { flex: none; width: 34px; height: 34px; display: grid; place-items: center; }
+.gc-goal-icon .gc-art { width: 100%; height: 100%; }
+.gc-goal-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.gc-goal-label { font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-bar { display: block; height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--g-ink) 14%, transparent); overflow: hidden; }
+.gc-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--g-accent), color-mix(in srgb, var(--g-accent) 60%, #fff)); transition: width .35s ease-out; }
+.gc-goal-count { flex: none; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.gc-goal-count small { font-size: .75rem; font-weight: 600; color: var(--g-muted); }
+
+.gc-moves {
+  flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--g-ink); color: var(--g-bg); border-radius: 14px; line-height: 1;
+}
+.gc-moves b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.gc-moves span { font-size: .68rem; font-weight: 700; opacity: .8; margin-top: 2px; }
+.gc-moves.warn { background: var(--g-bad); color: #fff; animation: gc-throb 1s ease-in-out infinite; }
+
+/* Mini obstacle icons for the goal card */
+.gc-mini { width: 28px; height: 28px; border-radius: 7px; }
+.gc-mini.ice { background: linear-gradient(135deg, #e8f7ff, #8fd3ff 55%, #5bb5ef); box-shadow: inset 0 0 0 2px #fff9, 0 0 0 1.5px #3a8fcf; }
+.gc-mini.stone { background: radial-gradient(circle at 35% 30%, #b9b2a6, #7d756a 60%, #4f4942); box-shadow: inset 0 -3px 0 #0003, 0 0 0 1.5px #3d3833; }
+
+/* ───── Board ───── */
+.gc-board {
+  position: relative; flex: none; width: var(--bw); aspect-ratio: 1; padding: 6px; box-sizing: border-box;
+  border-radius: 18px; outline: none; touch-action: none; cursor: pointer;
+  background: radial-gradient(120% 90% at 50% 0%, var(--tray-hi), var(--tray) 70%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rim) 70%, transparent), 0 0 0 6px var(--tray), 0 0 0 7px color-mix(in srgb, var(--rim) 35%, transparent),
+    inset 0 2px 18px #0008, 0 12px 28px color-mix(in srgb, var(--tray) 45%, transparent);
+}
+.gc-board:focus-visible { box-shadow: 0 0 0 2px var(--g-accent), 0 0 0 6px var(--tray), 0 0 0 9px var(--g-accent), inset 0 2px 18px #0008; }
+.gc-layer { position: absolute; inset: 6px; overflow: hidden; border-radius: 12px; pointer-events: none; }
+.gc-top-layer { overflow: visible; }
+
+.gc-tile, .gc-pos, .gc-ice, .gc-cursor { position: absolute; left: 0; top: 0; width: calc(100% / var(--n)); height: calc(100% / var(--n)); }
+.gc-tile::before { content: ''; position: absolute; inset: 1.5px; border-radius: 22%; background: #ffffff0b; }
+.gc-tile.alt::before { background: #ffffff14; }
+.gc-tile.stone::before {
+  inset: 2px; border-radius: 18%;
+  background: radial-gradient(circle at 30% 25%, #c7c0b4 0 8%, transparent 9%), radial-gradient(circle at 68% 62%, #5f584f 0 7%, transparent 8%),
+    radial-gradient(circle at 35% 30%, #aca598, #7d756a 55%, #4d4740);
+  box-shadow: inset 0 -4px 0 #0004, inset 0 2px 0 #fff3;
+}
+.gc-tile.stone.breaking::before { animation: gc-shatter .26s ease-in forwards; }
+
+/* Gems: the outer box slides between cells, the inner one drops, pops and glows. */
+.gc-pos { transition: transform .2s cubic-bezier(.34, 1.36, .64, 1); will-change: transform; }
+.gc-gem { position: absolute; inset: 5%; display: grid; place-items: center; }
+.gc-art { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 2px #0007); }
+.gc-gem.drop { animation: gc-drop calc(.22s + var(--fall) * .035s) cubic-bezier(.3, 1.4, .55, 1) both; }
+.gc-gem.pop { animation: gc-pop .24s ease-in forwards; }
+.gc-gem.glow { animation: gc-glow .5s ease-out; }
+.gc-gem.sel { animation: gc-sel .9s ease-in-out infinite; }
+.gc-gem.sel .gc-art { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 3px 2px #0007); }
+.gc-gem.hint { animation: gc-hint .7s ease-in-out infinite; }
+.gc-gem.hint .gc-art { filter: drop-shadow(0 0 7px #fff8b0) drop-shadow(0 0 2px #fff); }
+.gc-stripe { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .95; filter: drop-shadow(0 0 3px #fff); }
+.gc-gem.sp-row .gc-art, .gc-gem.sp-col .gc-art { filter: drop-shadow(0 0 5px #fffa) drop-shadow(0 3px 2px #0007); }
+.gc-bomb-dots { transform-origin: 50px 50px; animation: gc-spin 4s linear infinite; }
+
+/* Ice sits over its gem; stone is a tile. */
+.gc-ice::before {
+  content: ''; position: absolute; inset: 3px; border-radius: 20%;
+  background: linear-gradient(135deg, #f2fbffcc 0 18%, transparent 19% 42%, #ffffff55 43% 47%, transparent 48%), linear-gradient(160deg, #c9ecff99, #7cc4f266);
+  box-shadow: inset 0 0 0 2px #ffffffb0, inset 0 -3px 6px #3a8fcf66;
+}
+.gc-ice.breaking::before { animation: gc-shatter .26s ease-in forwards; }
+
+.gc-cursor { opacity: 0; }
+.gc-cursor::before { content: ''; position: absolute; inset: 1px; border-radius: 22%; border: 3px solid var(--g-accent); box-shadow: 0 0 8px var(--g-accent); }
+.gc-board:focus-visible .gc-cursor { opacity: 1; }
+
+/* Blasts, score pops and the cascade banner */
+.gc-beam { position: absolute; background: linear-gradient(90deg, transparent, #fff 20% 80%, transparent); animation: gc-beam .34s ease-out forwards; mix-blend-mode: screen; }
+.gc-beam.row { left: -2%; right: -2%; height: calc(100% / var(--n)); }
+.gc-beam.col { top: -2%; bottom: -2%; width: calc(100% / var(--n)); background: linear-gradient(180deg, transparent, #fff 20% 80%, transparent); }
+.gc-pop {
+  position: absolute; transform: translate(-50%, -50%); font-weight: 800; font-size: clamp(.95rem, 3.6cqw, 1.3rem); color: #fff;
+  text-shadow: 0 2px 0 #0008, 0 0 8px #ffd76a; animation: gc-float .8s ease-out forwards;
+}
+.gc-banner {
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); padding: 6px 16px; border-radius: 999px; white-space: nowrap;
+  font-weight: 800; font-size: clamp(1rem, 4.6cqw, 1.5rem); color: #2a1650; background: linear-gradient(180deg, #fff6d6, #ffd76a);
+  box-shadow: 0 6px 18px #0006, inset 0 1px 0 #fff; animation: gc-banner 1.1s cubic-bezier(.2, 1.2, .4, 1) forwards;
+}
+
+.gc-msg { margin: 0; flex: none; min-height: 1.2em; width: var(--bw); color: var(--g-muted); font-size: .82rem; text-align: center; }
+
+@keyframes gc-drop { from { transform: translateY(calc(var(--fall) * -112%)); } }
+@keyframes gc-pop { 30% { transform: scale(1.22); filter: brightness(1.8); } 100% { transform: scale(0); opacity: 0; filter: brightness(2.2); } }
+@keyframes gc-glow { 0% { transform: scale(1.35); filter: brightness(2) drop-shadow(0 0 10px #fff); } }
+@keyframes gc-sel { 50% { transform: scale(1.1); } }
+@keyframes gc-hint { 25% { transform: rotate(-9deg) scale(1.08); } 75% { transform: rotate(9deg) scale(1.08); } }
+@keyframes gc-spin { to { transform: rotate(360deg); } }
+@keyframes gc-shatter { 40% { transform: scale(1.12); opacity: .9; } 100% { transform: scale(.4) rotate(14deg); opacity: 0; } }
+@keyframes gc-beam { from { opacity: 1; transform: scale(1, 1.4); } to { opacity: 0; transform: scale(1, .2); } }
+@keyframes gc-float { from { opacity: 0; transform: translate(-50%, -30%) scale(.7); } 20% { opacity: 1; transform: translate(-50%, -60%) scale(1.1); } to { opacity: 0; transform: translate(-50%, -160%); } }
+@keyframes gc-banner { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
+@keyframes gc-throb { 50% { transform: scale(1.06); } }
+
+/* Wide but short screens (phone on its side): put the goal card beside the board. */
+@container (min-aspect-ratio: 5/4) {
+  .gc-wrap { --bw: max(220px, min(100cqh - 40px, 100cqw - 200px, 560px)); flex-direction: row; gap: 14px; }
+  .gc-top { width: 170px; flex-direction: column; }
+  .gc-goal { flex: none; flex-direction: column; align-items: stretch; text-align: center; padding: 10px; }
+  .gc-goal-icon { align-self: center; width: 42px; height: 42px; }
+  .gc-goal-label { white-space: normal; }
+  .gc-moves { width: auto; padding: 10px 0; }
+  .gc-msg { position: absolute; bottom: 2px; left: 0; right: 0; width: auto; }
+}
+
+:root[data-reduced-motion='1'] .gc-pos { transition-duration: .05s; }
+:root[data-reduced-motion='1'] :is(.gc-gem.drop, .gc-gem.glow, .gc-gem.sel, .gc-gem.hint, .gc-bomb-dots, .gc-moves.warn, .gc-beam) { animation: none; }
+:root[data-reduced-motion='1'] .gc-gem.pop { animation-duration: .05s; }
+:root[data-reduced-motion='1'] :is(.gc-pop, .gc-banner) { animation-duration: .6s; animation-name: gc-fade; }
+:root[data-reduced-motion='1'] .gc-gem.hint .gc-art { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #fff8b0); }
+@keyframes gc-fade { from, 70% { opacity: 1; } to { opacity: 0; } }

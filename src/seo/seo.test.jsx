@@ -112,7 +112,7 @@ describe('SEO', () => {
   })
 
   // Pages that had under ~500 words of copy now carry a longer guide (src/data/gameGuides.js).
-  const guided = ['memory', 'connect', 'pipe', 'sudoku', 'god', 'box', 'merge', 'traffic', 'tictactoe', 'code', 'arrow', 'word', 'bingo', 'multiverse']
+  const guided = ['memory', 'connect', 'pipe', 'sudoku', 'god', 'box', 'merge', 'traffic', 'tictactoe', 'code', 'arrow', 'word', 'bingo', 'multiverse', 'gems', 'pixel', 'swarm', 'rooftop']
 
   it.each(guided.map(id => [id]))('game "%s" landing page carries 700+ words of original copy', id => {
     const { container } = landing(id)

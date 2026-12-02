@@ -25,6 +25,10 @@ const meta = {
   tambola: { difficulty: 'Easy', isNew: true },
   stickman: { difficulty: 'Medium', isNew: true },
   multiverse: { difficulty: 'Medium', isNew: true },
+  gems: { difficulty: 'Medium', isNew: true },
+  pixel: { difficulty: 'Medium', isNew: true },
+  swarm: { difficulty: 'Medium', isNew: true },
+  rooftop: { difficulty: 'Medium', isNew: true },
 }
 
 export const gameMeta = id => meta[id] || {}

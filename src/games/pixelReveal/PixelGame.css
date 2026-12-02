@@ -1,0 +1,80 @@
+/* Pixel Reveal: a quiet paper grid that turns into a coloured picture when solved.
+   While solving everything uses the shared --g-* tokens, so the paper, midnight and colour-blind themes all work.
+   Only the revealed picture uses its own fixed palette. */
+.px-root {
+  width: 100%; height: 100%; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 8px 6px;
+  box-sizing: border-box;
+}
+.px-stage { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 640px; }
+.px-grid {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  outline: none; cursor: pointer;
+  font-family: inherit;
+}
+.px-grid:focus-visible .px-board { stroke: var(--g-accent); stroke-width: .08; }
+
+.px-board { fill: var(--g-panel); stroke: color-mix(in srgb, var(--g-ink) 35%, transparent); stroke-width: .04; }
+
+/* the cursor's row and column, across the clues too, so a long line is easy to follow */
+.px-focus rect { fill: color-mix(in srgb, var(--g-accent) 9%, transparent); }
+.px-flash { fill: color-mix(in srgb, var(--g-warn) 28%, transparent); animation: px-pulse 1.1s ease-in-out 2; }
+
+.px-line { stroke: color-mix(in srgb, var(--g-ink) 16%, transparent); stroke-width: .03; }
+.px-line.major { stroke: color-mix(in srgb, var(--g-ink) 45%, transparent); stroke-width: .06; }
+
+.px-fill { fill: var(--g-ink); }
+.px-x { fill: none; stroke: color-mix(in srgb, var(--g-ink) 45%, transparent); stroke-width: .09; stroke-linecap: round; }
+.px-x.bad { stroke: var(--g-bad); stroke-width: .12; }
+.px-cursor { fill: none; stroke: var(--g-accent); stroke-width: .08; opacity: 0; pointer-events: none; }
+.px-grid:focus-visible .px-cursor { opacity: 1; }
+
+.px-clue text { font-size: .5px; font-weight: 700; fill: var(--g-ink); text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+.px-clue.done text { opacity: .32; }
+.px-clue.on text { fill: var(--g-accent); }
+.px-clue.hint text { fill: var(--g-warn); }
+
+/* ───── under the grid: mode switch and messages, in thumb reach ───── */
+.px-controls { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.px-mode {
+  display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px;
+  background: color-mix(in srgb, var(--g-ink) 9%, transparent);
+}
+.px-mode button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--g-ink);
+  font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer;
+}
+.px-mode button.on { background: var(--g-panel); box-shadow: 0 1px 4px color-mix(in srgb, var(--g-ink) 25%, transparent); }
+.px-swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--g-ink); }
+.px-msg { margin: 0; min-height: 1.25em; max-width: 480px; color: var(--g-muted); font-size: .82rem; line-height: 1.3; text-align: center; }
+
+/* ───── the reveal ───── */
+.px-pix {
+  transform-box: fill-box; transform-origin: center;
+  animation: px-bloom .55s cubic-bezier(.2, .9, .3, 1.3) both; animation-delay: var(--d);
+}
+.px-lines { transition: opacity .8s ease; }
+.px-root.won .px-lines { opacity: 0; }
+.px-root.won .px-clue { opacity: .18; transition: opacity .8s ease; }
+.px-root.won .px-board { fill: color-mix(in srgb, var(--g-panel) 70%, #fff); stroke: transparent; transition: fill .8s ease; }
+.px-reveal { flex: none; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; animation: px-rise .6s ease .5s both; }
+.px-reveal span { color: var(--g-muted); font-size: .8rem; }
+.px-reveal b { color: var(--g-ink); font-size: 1.35rem; }
+
+@keyframes px-bloom { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+@keyframes px-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes px-pulse { 50% { opacity: .35; } }
+
+:root[data-reduced-motion='1'] .px-pix,
+:root[data-reduced-motion='1'] .px-reveal,
+:root[data-reduced-motion='1'] .px-flash { animation: none; }
+:root[data-reduced-motion='1'] .px-lines,
+:root[data-reduced-motion='1'] .px-root.won .px-clue,
+:root[data-reduced-motion='1'] .px-root.won .px-board { transition: none; }
+
+@media (max-width: 420px) {
+  .px-root { padding: 2px 4px 4px; gap: 6px; }
+  .px-mode button { padding: 0 14px; font-size: .85rem; }
+}

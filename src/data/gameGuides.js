@@ -341,4 +341,128 @@ export const gameGuides = {
       ],
     },
   ],
+
+  gems: [
+    {
+      heading: 'How Gem Cascade levels get harder',
+      body: [
+        'Levels 1 to 17 use four colours: red, blue, green and yellow. Purple joins at level 18 and orange at level 29. Each extra colour makes matches rarer, because any gem you need has more colours to compete with. The game gives you more moves on the level where a colour arrives, so the jump stays small.',
+        'Obstacles start at level 9 with a couple of frozen gems. Stone appears from level 16. The share of the board taken by ice and stone grows slowly up to a limit of 35 percent, which is 22 of the 64 cells, and no level has more than 12 stones. Layouts are mirrored left to right.',
+      ],
+    },
+    {
+      heading: 'The three kinds of goal',
+      body: [
+        'Collect goals ask for one colour. They start at 12 gems and rise to 20 by level 40. Ice goals appear from level 17 and ask you to break a number of frozen gems, between 4 and 14. Stone goals start at level 20 and ask for between 3 and 12 stones. The first three levels are always collect goals.',
+        'The move budget is worked out from the goal and the colours. Level 1 gives 24 moves for 12 red gems. At the top difficulty, a collect level gives around 40 moves for 20 gems with six colours, and ice and stone levels give around 30. Levels past 40 stay at that difficulty while the layout, goal and colours change with every level.',
+      ],
+    },
+    {
+      heading: 'Getting the most from specials',
+      body: [
+        'A special is made where you moved the gem, if the moved gem is part of the match, and in the middle of the line otherwise. That means you can choose where a blaster lands by choosing which gem you drag. A row blaster made low on the board, next to a row of ice or stone, is worth more than one made at the top.',
+        'Specials chain. A blaster that sweeps through another blaster sets it off, and a colour bomb caught in a blast clears whichever colour has the most gems on the board. Cascades that follow a big blast can make new specials of their own, so it often pays to save a blaster until the board above it is full of the colour you need.',
+      ],
+    },
+    {
+      heading: 'Daily challenge and achievements',
+      body: [
+        'The daily challenge uses level 20, which has five colours and a mix of ice and stone. Everyone gets the same board on the same day, and finishing it on consecutive days builds your streak.',
+        'There are 8 achievements. They include clearing a level without losing a drop, clearing 10 levels that way, making 15 matching swaps in a row, reaching level 18 and level 29 where new colours arrive, and clearing level 40.',
+      ],
+    },
+  ],
+
+  pixel: [
+    {
+      heading: 'How clues work, with a worked example',
+      body: [
+        'Take a 5 square row with the clue "3". The run of 3 can start in the first, second or third square. In all three places it covers the middle square, so that square must be filled. This is the overlap method, and it is the first thing to try on any line: slide the run as far left as it goes, then as far right, and fill the squares the two positions share.',
+        'Now say the first square of that row is already filled because of its column. The run of 3 has to include that square, so it must sit in squares 1 to 3, and squares 4 and 5 are empty. This is edge logic. A filled square near a wall pins a run in place, and an ✕ near a wall pushes it away. Most levels are solved by repeating these two ideas across rows and columns until the picture appears.',
+      ],
+    },
+    {
+      heading: 'Grid sizes by level',
+      body: [
+        'Levels 1 to 4 are 5×5, levels 5 to 8 are 6×6, levels 9 to 12 are 7×7 and levels 13 to 15 are 8×8. The 9×9 grids run from level 16 to 18, 10×10 from 19 to 22, 11×11 from 23 to 25 and 12×12 from 26 to 28. Levels 29 to 32 are 13×13, levels 33 to 36 are 14×14, and level 37 brings the first 15×15 grid.',
+        'The grid never grows by more than one row and one column between two levels. The game also counts how many sweeps of the rows and columns its own solver needs, and that adds a little to the difficulty score, but size does most of the work. After level 40 every level is 15×15 and the puzzles keep changing.',
+      ],
+    },
+    {
+      heading: 'Pictures and patterns',
+      body: [
+        'There are 29 hand-drawn pictures at 5×5, 7×7, 8×8, 10×10, 12×12 and 15×15. On a level of one of those sizes, up to level 40, there is an 80 percent chance you get a picture. Other levels, and other sizes, use a pattern made from the level seed. Patterns are mirrored left to right and smoothed so they look like shapes, and they are coloured from the centre out when you finish.',
+        'While you solve, every filled square is drawn in the same plain colour, so the colours never give the answer away. The real palette appears only when the last square is filled, along with the name of the picture.',
+      ],
+    },
+    {
+      heading: 'Controls, lives and the daily challenge',
+      body: [
+        'Tap or click a square to fill it. Drag along a row or a column to fill several squares in one stroke; the stroke stays on the line you started along and stops at the first mistake. Starting a drag on an ✕ clears marks instead. On a phone, a long-press of 400 milliseconds marks a square as empty, and the Fill and Mark empty buttons under the grid switch what a plain tap does.',
+        'Each level gives you 3 lives, 3 hints and 5 undos. Finish without a mistake to earn all three stars and bank an extra life. The daily challenge is level 20, a 10×10 grid that is the same for every player on the same day.',
+      ],
+    },
+  ],
+
+  swarm: [
+    {
+      heading: 'The enemies you will meet',
+      body: [
+        'Crawlers are round bugs with legs, slow and weak, and they make up most of the swarm on every level. Darts arrive from level 2: orange arrowheads that move about twice as fast and weave from side to side, but go down to a single early shot. Brutes appear from level 4. They are big purple blocks with 16 base health, they hit for 16 damage, and they drop a gem worth 4 XP.',
+        'Spitters show up at level 7. These teal diamonds stop about 250 units away from you, circle, and fire a slow purple orb every 2.4 seconds that does 10 damage. Splitters join at level 10. They are pink stars that break into two small darts when they die, so finish them before they reach you. From level 12 some stages contain elites, which have a gold ring, more than twice the health, and drop triple XP.',
+      ],
+    },
+    {
+      heading: 'Every upgrade and its limit',
+      body: [
+        'Split shot adds one projectile per volley, up to four ranks. Quick trigger makes you fire 20% faster, up to five ranks. Heavy rounds raises damage for both shots and blades by 25%, up to five ranks. Piercing tips lets each shot pass through one more enemy, up to three ranks. Orbit blade adds a blade that circles you, up to four.',
+        'Magnet pulls gems from 40% further away, up to three ranks. Swift boots make you 12% faster, up to three ranks. Vigor adds 25 maximum health and heals 25, up to four ranks. Regeneration heals one health every second per rank, up to three. If you max out everything, the only offer left is Patch up, which heals 40. The hero starts every stage with 100 health and 1.6 shots per second.',
+      ],
+    },
+    {
+      heading: 'How the stages get harder',
+      body: [
+        'Three things rise together from level to level: enemy health, enemy speed and how many enemies spawn. At level 1 enemies have about 1.1 times their base health and move at 83% speed, and roughly one new enemy appears per second. By level 25 they have about 2.2 times the health, move about 16% faster than base, and close to three arrive every second, plus the scripted waves that come in rings, clusters and streams. Within a stage, the first burst arrives after 3 seconds, and the steady flow starts at about two thirds strength and reaches full strength 70% of the way through.',
+        'The rise is gentle from one level to the next, and it stops at level 25. After that, the numbers stay the same and every stage brings a different mix of enemy types plus one arena modifier: fog that limits how far you can see, a smaller arena, an elite pack, or a fast swarm that is 8% quicker but has 15% less health. To keep later stages fair, you start with free upgrade picks: one for every three levels, up to six.',
+      ],
+    },
+    {
+      heading: 'Playing on a phone',
+      body: [
+        'Swarm Survivor plays best with the phone turned sideways, so the arena is wide and the stick has room. Hold the phone upright and the game asks you to turn it, with a button for full screen; you can also choose to keep playing upright. The stick sits in the bottom-left corner; push it further from the centre to move faster.',
+        'Upgrade cards are large enough to tap with a thumb, and on a short landscape screen they sit side by side in one row. The arena shows a red edge when you take damage instead of shaking the screen, and the game uses fewer particles if your device asks for reduced motion.',
+      ],
+    },
+  ],
+
+  rooftop: [
+    {
+      heading: 'How the levels get harder',
+      body: [
+        'Three things change from level to level: running speed, gap width and the kind of rooftop stretches the course is built from. All three rise slowly together. Level 1 runs at about 7.2 metres a second over six short stretches and takes around 25 seconds. Every second level adds one more stretch, up to 20, and from level 30 the runner holds a top speed of 12 metres a second, about two thirds faster than the start.',
+        'The stretches come in five tiers. The first eight levels use only the easiest tier: short gaps, single crates and coin rows. Drones and medium gaps appear from level 9. Long gaps that need the double jump and tall crate stacks come in around levels 14 and 15. The busiest stretches, with gaps back to back and crates and drones close together, start at level 20 and get harder again from level 26. After level 30 the difficulty stays at its top setting, and each new level is still a different course.',
+      ],
+    },
+    {
+      heading: 'Gaps, crates and drones',
+      body: [
+        'A short gap needs one jump. A medium gap needs a full single jump from near the edge. A long gap needs the double jump, and later levels stretch long gaps close to the furthest the double jump can reach. A roof that sits higher than the one you are on shortens the jump, so take off a little earlier there. Dropping to a lower roof gives you extra time in the air.',
+        'Crates are about knee high and need one jump. Stacks of two crates are taller than a single jump can clear, so they need the second jump as well. Drones hover above the roof with a gap underneath and a red light that blinks. Standing up you will hit one, but sliding takes you under it. A slide lasts about two thirds of a second, which covers a drone at any speed in the game. Jumping also cancels a slide.',
+      ],
+    },
+    {
+      heading: 'Checkpoints, lives and the finish line',
+      body: [
+        'Every level starts at a checkpoint, and another flag stands at the start of every third stretch. It turns green as you run past. Each flag is placed with a few metres of empty roof after it, so after a crash you get a moment to find your feet. The runner flashes while protected and cannot be hurt by crates or drones during that time.',
+        'At the end of each level a short hop leads onto a long empty roof with a checkered banner. Cross it and the level is cleared. Clearing a level without losing a life banks an extra life that you can use later when you run out.',
+      ],
+    },
+    {
+      heading: 'Endless runs and the daily run',
+      body: [
+        'Endless mode builds the city a little at a time just ahead of the runner. It starts at the easiest speed and steps up every two stretches. It reaches about 8.5 metres a second after 500 metres, about 10 after 1,000 metres, and top speed after roughly 1,900 metres. From there it keeps mixing in new stretches at full speed for as long as you last.',
+        'Each 100 metres counts as a scoring step. The first step is worth 10 points and each one after it in a row is worth 10 more, up to 100 points per step, so a long run without a crash scores far more than several short ones. The daily run uses the same rules on a course seeded with that day, so every player gets the same rooftops.',
+      ],
+    },
+  ],
 }

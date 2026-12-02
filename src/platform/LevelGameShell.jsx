@@ -18,7 +18,15 @@
 //
 // Optional config.endless(level, mode) -> true makes that level endless: the Board never calls win(); the
 // run ends when lives run out, and the score is saved as the personal high score.
+//
+// Options for real-time games (all off by default, so puzzle games look exactly as before):
+//   config.pausable    adds a Pause button (and P / Escape), a pause screen with a sound toggle, and pauses by
+//                      itself when the tab is hidden. Boards read `session.paused` every frame and stop their clock.
+//   config.endlessRun  adds an "Endless run" menu entry: mode 'endless', level 1, a fresh seed every run. Pair it
+//                      with config.endless returning true for mode 'endless'.
+//   hints: 0 / undos: 0  hides that toolbar button.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { updateSettings, useSettings } from './settings'
 import { getProgress, totalStars, updateProgress, useProgress } from './progress'
 import { completeDaily, dailyState, dailySeed } from './daily'
 import { checkAchievements } from './achievements'
@@ -42,7 +50,9 @@ export default function LevelGameShell({ gameId, title, config, Board, initialMo
   const {
     maxLives = 3, hints: hintCap = 3, undos: undoCap = 3,
     tutorial = [], achievements = [], daily: dailyEnabled = false, dailyLevel = 15, endless,
+    pausable = false, endlessRun = false,
   } = config
+  const settings = useSettings()
   const daily = dailyEnabled && (!dailyPicks || dailyPicks.includes(gameId))
   const picksRef = useRef(dailyPicks || [gameId])
   useEffect(() => { picksRef.current = dailyPicks || [gameId] }, [dailyPicks, gameId])
@@ -63,9 +73,11 @@ export default function LevelGameShell({ gameId, title, config, Board, initialMo
   const [announcement, setAnnouncement] = useState('')
   const [modal, setModal] = useState(null) // settings | tutorial | achievements
   const [adBusy, setAdBusy] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [endlessSeed, setEndlessSeed] = useState('')
 
   // Mutable game-session values (don't need to trigger renders).
-  const run = useRef({ lives: maxLives, locked: false, combo: 0, bestCombo: 0, score: 0, level: 1, mode: 'campaign', actions: {}, timers: [] })
+  const run = useRef({ lives: maxLives, locked: false, paused: false, combo: 0, bestCombo: 0, score: 0, level: 1, mode: 'campaign', actions: {}, timers: [] })
 
   const session = useMemo(() => {
     const r = run.current
@@ -137,6 +149,8 @@ export default function LevelGameShell({ gameId, title, config, Board, initialMo
 
     return {
       get locked() { return r.locked },
+      /** True while the pause screen is up (pausable games only). Real-time boards stop their clock. */
+      get paused() { return r.paused },
       loseLife() {
         const next = r.lives - 1
         r.lives = next
@@ -189,7 +203,9 @@ export default function LevelGameShell({ gameId, title, config, Board, initialMo
 
   const startLevel = useCallback((lvl, m = 'campaign') => {
     session._clear()
-    Object.assign(run.current, { lives: maxLives, locked: false, combo: 0, bestCombo: 0, score: 0, level: lvl, mode: m, actions: {}, endless: Boolean(endless?.(lvl, m)) })
+    if (m === 'endless') setEndlessSeed(`${gameId}:E${Date.now().toString(36)}`)
+    setPaused(false)
+    Object.assign(run.current, { lives: maxLives, locked: false, paused: false, combo: 0, bestCombo: 0, score: 0, level: lvl, mode: m, actions: {}, endless: Boolean(endless?.(lvl, m)) })
     setMode(m); setLevel(lvl)
     setLives(maxLives); setHints(hintCap); setUndos(undoCap)
     setScore(0); setCombo(0); setResult(null); setOutcome(null); setInfo(null)
@@ -209,6 +225,34 @@ export default function LevelGameShell({ gameId, title, config, Board, initialMo
     updateProgress(gameId, p => (p.tutorialSeen ? p : { ...p, tutorialSeen: true }))
     setModal(null)
   }
+
+  const setPause = useCallback(on => {
+    const r = run.current
+    if (on && (r.locked || r.paused)) return
+    if (!on && !r.paused) return
+    r.paused = on
+    setPaused(on)
+    setAnnouncement(on ? 'Paused.' : 'Resumed.')
+  }, [])
+
+  // Pausable games: P / Escape toggle the pause screen, and hiding the tab pauses the run.
+  useEffect(() => {
+    if (!pausable || screen !== 'play') return
+    const onKey = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || modal) return
+      if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+        e.preventDefault()
+        setPause(!run.current.paused)
+      }
+    }
+    const onHide = () => { if (document.hidden) setPause(true) }
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('visibilitychange', onHide)
+    }
+  }, [pausable, screen, modal, setPause])
 
   const onHint = () => {
     if (hints <= 0 || run.current.locked || result) return
@@ -253,7 +297,7 @@ export default function LevelGameShell({ gameId, title, config, Board, initialMo
     shareResult({ title, text, url: window.location.origin + window.location.pathname })
   }
 
-  const seed = mode === 'daily' ? dailySeed(gameId) : `${gameId}:L${level}`
+  const seed = mode === 'daily' ? dailySeed(gameId) : mode === 'endless' ? endlessSeed : `${gameId}:L${level}`
   const ds = dailyState(progress)
   const hasProgress = progress.level > 1 || progress.best > 0
   const unlockedCount = Object.keys(progress.achievements).length
@@ -277,6 +321,9 @@ export default function LevelGameShell({ gameId, title, config, Board, initialMo
             <button className="lg-btn" onClick={() => startLevel(dailyLevel, 'daily')}>
               📅 Daily challenge {ds.done ? '✓ (replay)' : ''} {ds.streak > 0 && `· 🔥${ds.streak}`}
             </button>
+          )}
+          {endlessRun && (
+            <button className="lg-btn" onClick={() => startLevel(1, 'endless')}>♾️ Endless run · best {progress.highScore}</button>
           )}
           <button className="lg-btn" onClick={() => setScreen('levels')}>🗺️ Level map</button>
           {hasProgress && (
@@ -318,13 +365,13 @@ export default function LevelGameShell({ gameId, title, config, Board, initialMo
   return (
     <div className="lg-root">
       <div className="lg-hud">
-        <button className="lg-icon" aria-label="Back to menu" onClick={() => { session._clear(); setScreen('menu') }}>☰</button>
+        <button className="lg-icon" aria-label="Back to menu" onClick={() => { session._clear(); run.current.paused = false; setPaused(false); setScreen('menu') }}>☰</button>
         <span className="lg-lives" role="img" aria-label={`${Math.max(lives, 0)} of ${maxLives} lives left`}>
           {Array.from({ length: maxLives }, (_, i) => (
             <span key={i} className={i < lives ? 'on' : 'off'}>💧</span>
           ))}
         </span>
-        <span className="lg-title">{mode === 'daily' ? 'Daily challenge' : endless?.(level, mode) ? `Level ${level} · Endless` : `Level ${level}`}</span>
+        <span className="lg-title">{mode === 'daily' ? 'Daily challenge' : mode === 'endless' ? 'Endless run' : endless?.(level, mode) ? `Level ${level} · Endless` : `Level ${level}`}</span>
         <span className="lg-score">
           ★ {score}
           {combo >= 2 && <b className="lg-combo"> 🔥×{combo}</b>}
@@ -337,12 +384,31 @@ export default function LevelGameShell({ gameId, title, config, Board, initialMo
       </div>
 
       <div className="lg-toolbar">
-        <button className="lg-btn small" onClick={onHint} disabled={hints <= 0 || !!result} aria-label={`Hint, ${hints} left`}>💡 Hint {hints}</button>
-        <button className="lg-btn small" onClick={onUndo} disabled={undos <= 0 || !!result} aria-label={`Undo, ${undos} left`}>↶ Undo {undos}</button>
+        {pausable && (
+          <button className="lg-btn small" onClick={() => setPause(!paused)} disabled={!!result} aria-label={paused ? 'Resume' : 'Pause'}>
+            {paused ? '▶ Resume' : '⏸ Pause'}
+          </button>
+        )}
+        {hintCap > 0 && <button className="lg-btn small" onClick={onHint} disabled={hints <= 0 || !!result || paused} aria-label={`Hint, ${hints} left`}>💡 Hint {hints}</button>}
+        {undoCap > 0 && <button className="lg-btn small" onClick={onUndo} disabled={undos <= 0 || !!result || paused} aria-label={`Undo, ${undos} left`}>↶ Undo {undos}</button>}
         <button className="lg-btn small" onClick={() => startLevel(level, mode)}>⟳ Restart</button>
       </div>
 
       <div className="sr-only" aria-live="polite">{announcement}</div>
+
+      {paused && !result && (
+        <div className="lg-overlay" role="dialog" aria-modal="true" aria-labelledby="lg-paused">
+          <h2 id="lg-paused">Paused</h2>
+          <div className="lg-overlay-buttons">
+            <button className="lg-btn big" autoFocus onClick={() => setPause(false)}>▶ Resume</button>
+            <button className="lg-btn" onClick={() => startLevel(level, mode)}>⟳ Restart</button>
+            <button className="lg-btn ghost" aria-pressed={!settings.sound} onClick={() => updateSettings({ sound: !settings.sound })}>
+              {settings.sound ? '🔊 Sound on' : '🔇 Sound off'}
+            </button>
+            <button className="lg-btn ghost" onClick={() => { session._clear(); setPaused(false); run.current.paused = false; setScreen('menu') }}>Menu</button>
+          </div>
+        </div>
+      )}
 
       {result === 'won' && outcome && (
         <div className="lg-overlay">

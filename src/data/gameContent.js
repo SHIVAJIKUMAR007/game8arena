@@ -25,6 +25,10 @@ import { config as tambola } from '../games/tambola/config'
 import { config as bingo } from '../games/bingoRoyale/config'
 import { config as stickman } from '../games/stickmanFight/config'
 import { config as multiverse } from '../games/multiverseFighter/config'
+import { config as gems } from '../games/gemCascade/config'
+import { config as pixel } from '../games/pixelReveal/config'
+import { config as swarm } from '../games/swarmSurvivor/config'
+import { config as rooftop } from '../games/rooftopDash/config'
 import { gameGuides } from './gameGuides'
 
 export const gameContent = {
@@ -654,6 +658,126 @@ export const gameContent = {
       { q: 'How do I unlock fighters?', a: 'Captain America and Paul Atreides are free. Win fights and claim the daily reward to earn coins, then buy the others on the Fighters screen. Online, every fighter is open.' },
       { q: 'What happens if my opponent leaves a match?', a: 'You see a message and a ten-second countdown in case they reconnect. If they do not, you win the match and get the usual reward.' },
       { q: 'Is my progress saved?', a: 'Yes. Coins, level, unlocked fighters, upgrades and your daily reward timer are saved in your browser.' },
+    ],
+  },
+  gems: {
+    config: gems,
+    metaTitle: 'Gem Cascade: Free Online Match 3 Puzzle Game',
+    metaDescription:
+      'Play Gem Cascade free online. Swap gems to match three, chain cascades, make line blasters and colour bombs, and break ice and stone. No download needed.',
+    tagline: 'Swap two gems, line up three, and let the board fall into place.',
+    genres: ['Match 3', 'Casual puzzle', 'Level-based puzzle'],
+    intro: [
+      'Gem Cascade is a match 3 puzzle for your browser. The board is an 8×8 tray of gems in up to six colours. Swap two gems that touch, and if the swap lines up three or more of one colour, they clear. The gems above slide down to fill the gap and new gems drop in from the top. When the new gems happen to line up too, they clear on their own, and a single swap can set off a long chain.',
+      'Each level gives you one goal and a fixed number of moves. Some levels ask you to collect a number of gems of one colour. Others freeze gems under ice or fill cells with stone, and you have to break a set number of them. Level 1 asks for 12 red gems in 24 moves with four colours on the board. From there the levels add colours, ice, stone and tighter move budgets a little at a time, and after level 40 every new level is built fresh at the top difficulty.',
+    ],
+    tips: [
+      'Make your swaps near the bottom of the board when you can. Every gem that clears low down makes the whole column above it fall, which gives the board more chances to line up a free cascade.',
+      'Look for four and five in a row before you settle for three. A line blaster clears a whole row or column, and a colour bomb clears every gem of one colour, which is often a third of a collect goal in one move.',
+      'Point a colour bomb at the colour your goal needs. On an ice or stone level, aim it at the colour that has the most gems next to the obstacles instead.',
+      'Frozen gems cannot move, so build the match around them. Bring two gems of the same colour into line with the frozen one and the ice breaks when they clear.',
+      'Stone breaks when any match happens in a cell next to it. A blaster that passes through a stone breaks it too, which is the quickest way to clear a row of them.',
+      'Keep an eye on the moves counter. It turns red at 3 moves left. If you are close, a hint shows the swap that does the most for your goal right now.',
+    ],
+    faq: [
+      { q: 'How do I swap gems?', a: 'Swipe or drag a gem toward the gem next to it. You can also tap one gem and then tap a neighbour. Only swaps that line up three or more of one colour count. Any other swap slides back and does not use a move.' },
+      { q: 'What do line blasters and colour bombs do?', a: 'Four in a straight line makes a line blaster. A line across makes a row blaster and a line down makes a column blaster, and when it is matched or caught in a blast it clears its whole row or column. Five in a straight line makes a colour bomb, which you use by swapping it with any gem. Every gem of that colour clears. Swap two bombs together and the whole board clears. An L or T shape of five gems makes a line blaster along its longer arm.' },
+      { q: 'How do ice and stone work?', a: 'A frozen gem cannot be swapped and does not fall, but it can be part of a match. Matching it breaks the ice. Stone fills a cell with no gem. It breaks when a match clears a cell next to it, or when a line blaster passes through it. Falling gems slide past ice and stone to the next open cell below.' },
+      { q: 'What happens when I run out of moves?', a: 'You lose one of your three drops and get 5 more moves to finish the goal. Lose all three and the level starts again. The stars you earn on a cleared level are the drops you still have, so finishing within the first budget gives three stars.' },
+      { q: 'Can the board run out of possible swaps?', a: 'Every level starts with no matches on the board and at least one swap that works. If a cascade ever leaves the board with no possible swap, the gems reshuffle on their own. The shuffle is free and does not use a move.' },
+      { q: 'How do hints and undo work?', a: 'You get 3 hints and 3 undos on every level. A hint lights up the swap that does the most for your goal on the current board. Undo takes back your last swap and gives the move back. A drop you already lost stays lost.' },
+      { q: 'Is the same level the same for everyone?', a: 'Yes. Each level is built from a fixed seed, so level 12 has the same layout, goal and starting gems for every player. New gems that drop in are seeded too, so the same swaps on the same level always fall the same way. The daily challenge is level 20, rebuilt each day from that day’s seed.' },
+      { q: 'Is my progress saved?', a: 'Yes. Your level, stars, high score and achievements are saved in your browser after every level, so you can close the tab and continue later on the same device.' },
+    ],
+  },
+  pixel: {
+    config: pixel,
+    metaTitle: 'Pixel Reveal: Free Online Nonogram Picture Puzzle',
+    metaDescription:
+      'Play Pixel Reveal free online. Solve nonogram picture puzzles from 5x5 to 15x15 using row and column clues, and watch each finished grid turn into pixel art.',
+    tagline: 'Read the number clues, fill the right squares, and a hidden picture appears.',
+    genres: ['Nonogram', 'Picture logic puzzle', 'Logic puzzle'],
+    intro: [
+      'Pixel Reveal is a picture logic puzzle for your browser, the kind of puzzle also sold as nonograms, picross or griddlers. Every row and column has a list of numbers beside it. Each number is a run of filled squares in that line, in the order they appear, with at least one empty square between runs. Use the clues to work out which squares to fill. When the last filled square is in place, the grid lines fade and the hidden picture appears in colour.',
+      'Level 1 is a 5×5 grid and the grids grow by one row and one column at a time until they reach 15×15. Most levels with a picture size are drawn by hand, such as a teacup, a mushroom, a frog, an owl or a castle. The others are symmetric patterns built from a seed. Every puzzle is checked before you see it: the clues alone, read one line at a time, are enough to finish the grid, so there is exactly one answer and you never have to guess.',
+    ],
+    tips: [
+      'Start with the biggest numbers. A run of 8 in a 10 square row must cover the middle 6 squares wherever it sits, so you can fill those straight away.',
+      'Look for lines whose clue adds up to the full width. "3 1 2" in an 8 square row is 3 + 1 + 2 plus two gaps, which is exactly 8, so the whole row is decided.',
+      'Mark empty squares with ✕ as soon as you know them. An ✕ next to a short run often tells you which way the run has to grow.',
+      'Work back and forth between rows and columns. A square you fill in a row is new information for its column, and that is how big grids open up.',
+      'Use the thicker grid lines, which come every 5 squares, to count long runs without losing your place.',
+      'A clue that fades is satisfied. Mark the rest of that line as empty and move on.',
+    ],
+    faq: [
+      { q: 'What is a nonogram?', a: 'A nonogram is a grid puzzle where numbers beside each row and column tell you the lengths of the runs of filled squares in that line. Filling the grid correctly draws a picture. The same puzzle is also called picross, griddlers, paint by numbers or hanjie.' },
+      { q: 'What does a clue like "3 1" mean?', a: 'That line has a run of 3 filled squares, then at least one empty square, then a run of 1. The runs appear in that order from left to right in a row, or from top to bottom in a column. A clue of 0 means the whole line is empty.' },
+      { q: 'What happens if I fill the wrong square?', a: 'You lose one of your 3 lives and the square gets a red ✕, so you know it is empty. Lose all three and you retry the level. Undo takes back the stroke and gives the life back.' },
+      { q: 'Do I ever have to guess?', a: 'No. Before a level is shown, the game solves it using only one row or column at a time. A puzzle is used only if that line by line logic fills the whole grid, which also proves there is a single answer.' },
+      { q: 'How do I mark a square as empty?', a: 'Tap Mark empty under the grid and tap squares, long-press a square for about half a second, or right-click it with a mouse. With a keyboard, press X. Marks are only notes for you; the game never checks them or takes a life for them.' },
+      { q: 'How big do the grids get?', a: 'They start at 5×5 and grow by one row and column every few levels. The first 10×10 grid is level 19 and the first 15×15 grid is level 37. From level 40 every grid is 15×15, and new puzzles keep coming at that size.' },
+      { q: 'What do hints do?', a: 'You get 3 hints per level. A hint fills or marks one square that the clues prove, highlights the row or column that proves it, and says which clue to look at. Hints ignore any ✕ you placed by mistake.' },
+      { q: 'Is my progress saved?', a: 'Yes. Your level, stars, best score, achievements and daily streak are saved in your browser, so you can close the tab and continue later.' },
+    ],
+  },
+  swarm: {
+    config: swarm,
+    metaTitle: 'Swarm Survivor: Free Online Arena Survival Game',
+    metaDescription:
+      'Play Swarm Survivor free online. Steer a hero that fires on its own, collect XP gems, pick upgrades and outlast waves of enemies and bosses. No download.',
+    tagline: 'Steer through the swarm. Your hero does the shooting.',
+    genres: ['Arena survival', 'Top-down shooter', 'Roguelite'],
+    intro: [
+      'Swarm Survivor is a top-down survival game for your browser. You control where the hero walks and nothing else: the hero aims at the closest enemy and fires on its own. Enemies pour in from every side, and each one you beat drops an XP gem. Walk over gems to fill your XP bar, and every time it fills, the action stops and you choose one of three upgrades.',
+      'A stage is won by staying alive until the timer runs out. Level 1 lasts 60 seconds against slow crawlers, and every level adds five seconds and a little more pressure, up to three minutes from level 25. Every fifth level ends with the Warden, a boss you have to beat. There is also an endless run on the menu with no timer, where the enemies keep getting tougher until you fall.',
+    ],
+    tips: [
+      'Keep moving in wide loops. Most enemies walk straight at you, so a slow circle pulls them into a line behind you where your shots hit them one after another.',
+      'Take a Magnet upgrade early if gems keep getting left behind. Every gem you skip is XP you never get back, and late stages need the extra upgrades.',
+      'Pierce and Split shot work well together. Extra projectiles fan out, and each one that passes through an enemy can hit the next one in the line.',
+      'Orbit blades protect you while you collect gems in a crowd. They cut anything that touches them, every 0.4 seconds per enemy, without slowing your normal shots.',
+      'Watch the Warden before you get close. It stops for a moment before it charges, and that pause is your cue to step sideways.',
+      'Stay away from walls when the screen gets busy. A corner leaves you only one way out, and the narrow arena makes that happen faster.',
+    ],
+    faq: [
+      { q: 'How do I move and shoot?', a: 'On a computer, use WASD or the arrow keys to move. On a phone, drag the stick in the bottom-left corner. You never aim: the hero fires at the nearest enemy within range by itself, so all of your attention goes on where to stand.' },
+      { q: 'How do upgrades work?', a: 'Each time the XP bar fills, the game stops and shows three upgrades. Click or tap one, or press 1, 2 or 3. Every upgrade has a maximum rank, shown as small bars on its card. Your upgrades last until the stage ends, including after you lose a life.' },
+      { q: 'What happens when my health runs out?', a: 'You lose one of your three lives and get straight back up with full health and two seconds of protection. A pulse wipes out the enemies close to you and pushes the rest back. If you lose all three lives, the stage starts over.' },
+      { q: 'How many stars do I get?', a: 'You earn one star for each life you have left when you clear the stage, so a stage cleared without losing a life gives three stars and banks an extra life for later.' },
+      { q: 'What is the endless run?', a: 'It is a mode on the main menu with no timer. Enemies get tougher every 20 seconds until they reach the same top strength as level 25, the first boss arrives at 1:20, and another comes every 100 seconds after that. Your best score is saved as your high score.' },
+      { q: 'How is the score worked out?', a: 'Every level-up and every boss you beat scores points. The amount is 10 times your current streak, up to 10 in a row, and the streak resets when you lose a life. Clearing a stage adds a bonus of 100 points per star.' },
+      { q: 'Can I pause the game?', a: 'Yes. Press P or Escape, or use the Pause button under the arena. The game also pauses by itself when you switch tabs. The pause screen has buttons to resume, restart, turn the sound on or off, or go back to the menu.' },
+      { q: 'Is my progress saved?', a: 'Yes. Your next level, the levels you have cleared, your stars, your high score and your achievements are saved in your browser, so you can close the tab and continue later on the same device.' },
+    ],
+  },
+  rooftop: {
+    config: rooftop,
+    metaTitle: 'Rooftop Dash: Free Online Endless Runner Game',
+    metaDescription:
+      'Play Rooftop Dash free online. Jump gaps between city rooftops, double jump long ones, slide under drones, reach the finish line or set an endless run record.',
+    tagline: 'Jump the gaps, slide under the drones and keep running across the city.',
+    genres: ['Endless runner', 'Platformer', 'Arcade'],
+    intro: [
+      'Rooftop Dash is a side-scrolling runner you play in your browser. Your runner sprints across the roofs of a city on their own, and you control two things: when to jump and when to slide. Tap to jump the gap to the next building, tap again in the air for a double jump, and swipe down to slide under a drone. Coins sit along the roofs and in arcs over the gaps, and the run ends at a checkered finish line.',
+      'Each level is built from short hand-made stretches of rooftop, stitched together from a seed, so level 12 is the same course for every player. Level 1 is slow and short, with small gaps and single crates. Later levels run faster, open wider gaps and bring in drones and tall stacks of crates. You can also leave the levels behind and play an endless run that keeps speeding up until you run out of lives, or try the daily run, which is the same endless course for everyone that day.',
+    ],
+    tips: [
+      'Jump late. Take off close to the edge of the roof and you have the whole jump to cross the gap. Jumping early is the most common way to fall short.',
+      'Save the second jump. Tap it at the top of the first jump, when the runner stops rising, and it carries you furthest. Tapping it straight away wastes most of its height.',
+      'Look at the yellow and black stripes. Anything with a striped top is a crate to jump. Anything with a red light hovers at head height and is a drone to slide under.',
+      'If you are falling toward a drone, swipe down in the air. The runner drops fast and slides as soon as their feet touch the roof.',
+      'Watch the green flags. Each one is a checkpoint, and a crash sends you back to the last flag you passed, so the stretch after a flag is safe to learn.',
+      'In an endless run, a crash also breaks your scoring streak. A steady run that never crashes scores more than a fast one that keeps restarting.',
+    ],
+    faq: [
+      { q: 'How do I play Rooftop Dash on my phone?', a: 'Tap anywhere on the game to jump and tap again in the air to double jump. Swipe down to slide, or press the round slide button in the bottom right corner. The game works with the phone upright or sideways. Sideways shows more of the road ahead.' },
+      { q: 'What are the keyboard controls?', a: 'Space, the Up arrow or W jumps, and pressing it again in the air double jumps. The Down arrow or S slides. P or Escape pauses the game. You can also click the mouse to jump.' },
+      { q: 'How many lives do I get?', a: 'Three for each level or run. Falling between two buildings or running into a crate or drone costs one, and you start again from the last green checkpoint flag with a moment of protection. Lose all three and you can retry the level.' },
+      { q: 'How do stars and score work?', a: 'You earn one star for every life you still have at the finish line, so a run with no crashes gets three stars. Passing a checkpoint scores points, and so does every tenth coin. The points grow while you keep a streak going without crashing.' },
+      { q: 'What is the endless run?', a: 'Choose Endless run on the main menu. There is no finish line. The city keeps going, the speed rises as you cover distance, and every 100 metres adds to your score. Your best score is saved as your high score. Each endless run starts on a new course.' },
+      { q: 'What is the daily run?', a: 'The daily challenge is an endless run on a course chosen for that day. Everyone who plays it that day gets the same rooftops in the same order, so you can compare scores with friends. Finish it on consecutive days to build a streak.' },
+      { q: 'Is every gap possible to cross?', a: 'Yes. The game checks every course with the same jump physics the runner uses. Every gap has to fit well inside the longest possible jump at that speed, every crate inside the longest time you can stay above it, and there has to be room to land after each one.' },
+      { q: 'Is my progress saved?', a: 'Yes. Your level, stars, high score, achievements and settings are saved in your browser, so you can close the tab and carry on later from the level you reached.' },
     ],
   },
 }

@@ -1,0 +1,58 @@
+/* Rooftop Dash. The canvas fills the shell's board; HUD chips and the slide button float on top of the skyline,
+   so they use their own dark glass rather than the shell's paper tokens, which would vanish against the sky. */
+.rd-root { position: relative; width: 100%; height: 100%; min-height: 240px; }
+.rd-stage {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 12px; background: #0f1838;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; outline: none;
+}
+.rd-stage:focus-visible { box-shadow: inset 0 0 0 3px var(--g-accent); }
+.rd-canvas { display: block; width: 100%; height: 100%; }
+
+.rd-hud { position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; pointer-events: none; }
+.rd-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px;
+  background: rgb(8 10 28 / 0.55); color: #fff; font-size: .95rem; font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.rd-chip b { font-weight: 800; }
+.rd-coin { width: 14px; height: 14px; border-radius: 50%; background: #ffcf3d; box-shadow: inset 0 0 0 2px #c98a00; }
+
+.rd-track { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgb(255 255 255 / 0.12); pointer-events: none; }
+.rd-track i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #ffd43b, #ff7a1a); transition: width .2s linear; }
+
+.rd-start {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 16px; text-align: center; color: #fff; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgb(8 10 28 / 0.55), transparent 70%);
+}
+.rd-start p { margin: 0; text-shadow: 0 2px 8px rgb(0 0 0 / 0.6); }
+.rd-start-title { font-size: .95rem; font-weight: 700; opacity: .85; }
+.rd-start-cta { font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 800; animation: rd-pulse 1.4s ease-in-out infinite; }
+.rd-start-keys { max-width: 28em; font-size: .85rem; opacity: .85; }
+
+.rd-toast {
+  position: absolute; top: 56px; left: 50%; transform: translateX(-50%); margin: 0; padding: 6px 16px; border-radius: 999px;
+  background: rgb(8 10 28 / 0.7); color: #fff; font-weight: 800; font-size: .95rem; pointer-events: none; white-space: nowrap;
+  animation: rd-pop .25s ease-out;
+}
+
+.rd-slide {
+  position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 2px solid rgb(255 255 255 / 0.5); background: rgb(8 10 28 / 0.5); color: #fff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); touch-action: none;
+}
+.rd-slide:active { transform: scale(.94); background: rgb(255 122 26 / 0.55); }
+/* Mouse and keyboard players have Down and S; the big button is for touch screens. */
+@media (hover: hover) and (pointer: fine) {
+  .rd-slide { width: 48px; height: 48px; opacity: .7; }
+}
+
+@keyframes rd-pulse { 50% { opacity: .55; transform: scale(.97); } }
+@keyframes rd-pop { from { opacity: 0; transform: translate(-50%, -6px); } }
+:root[data-reduced-motion='1'] .rd-start-cta, :root[data-reduced-motion='1'] .rd-toast { animation: none; }
+:root[data-reduced-motion='1'] .rd-track i { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rd-start-cta, .rd-toast { animation: none; }
+}
