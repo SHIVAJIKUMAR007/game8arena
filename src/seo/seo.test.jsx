@@ -113,12 +113,15 @@ describe('SEO', () => {
   })
 
   it('new game guides meet long-form SEO requirements and use the requested dates', () => {
-    expect(seoBlogPostsNewGameGuides).toHaveLength(4)
+    expect(seoBlogPostsNewGameGuides).toHaveLength(7)
     expect(seoBlogPostsNewGameGuides.map(post => post.date)).toEqual([
       '2026-12-02',
       '2026-12-02',
       '2026-12-03',
       '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06',
     ])
 
     for (const post of seoBlogPostsNewGameGuides) {
@@ -349,7 +352,7 @@ describe('Blog SEO', () => {
   })
 
   it('keeps 49 useful blog posts and redirects consolidated URLs to live guides', () => {
-    expect(blogPosts).toHaveLength(49)
+    expect(blogPosts).toHaveLength(52)
     expect(consolidatedBlogSlugs).toHaveLength(38)
     for (const slug of consolidatedBlogSlugs) {
       const rule = vercelConfig.redirects.find(item => item.source === `/blogs/${slug}`)

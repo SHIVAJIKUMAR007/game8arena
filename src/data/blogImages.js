@@ -18,6 +18,12 @@ const screens = {
   family: ['Family Sort.webp', 'Family Sort', 'Family Sort game screen on Game8Arena'],
   findgod: ['Find God.webp', 'Find God', 'Find God game screen on Game8Arena'],
   gems: ['Gem Cascade.webp', 'Gem Cascade', 'Gem Cascade match 3 puzzle board on Game8Arena'],
+  dots: ['dot duet.webp', 'Dot Duel', 'Dot Duel dots and boxes board on Game8Arena'],
+  lane: ['Lane Gaurd.webp', 'Lane Guard', 'Lane Guard tower defense game on Game8Arena'],
+  ludo: ['ludo.webp', 'Four Corners Ludo', 'Four Corners Ludo board on Game8Arena'],
+  ladder: ['Word Tree.webp', 'Word Ladder Climb', 'Word Ladder Climb word puzzle on Game8Arena'],
+  snake: ['Neon Serpent.webp', 'Neon Serpent', 'Neon Serpent game screen on Game8Arena'],
+  tiles: ['tile Trio.webp', 'Tile Trio', 'Tile Trio matching puzzle on Game8Arena'],
   mafia1: ['Mafia Hunt 1.webp', 'Mafia Hunt', 'Mafia Hunt game screen on Game8Arena'],
   mafia2: ['Mafia Hunt 2.webp', 'Mafia Hunt', 'Mafia Hunt second game screen on Game8Arena'],
   memory: ['Memory Sequence.webp', 'Memory Sequence', 'Memory Sequence game screen on Game8Arena'],
@@ -59,6 +65,9 @@ export const screenshotFiles = Object.values(screens).map(([file]) => file)
 
 // Roundups and posts whose slug does not name one game.
 const exactSlugs = {
+  'new-strategy-puzzle-games-browser': ['dots', 'lane', 'tiles'],
+  'new-arcade-games-reaction-speed-survival': ['snake', 'swarm'],
+  'new-word-board-games-browser': ['ladder', 'ludo'],
   'how-to-solve-logic-grid-puzzles': ['findgod', 'sudoku'],
   'how-to-solve-sokoban-puzzles': ['box', 'traffic'],
   'best-games-like-2048': ['merge', 'blocky'],
@@ -103,6 +112,12 @@ const slugRules = [
   [/pixel-reveal/, ['pixel']],
   [/swarm-survivor/, ['swarm']],
   [/rooftop-dash/, ['rooftop']],
+  [/dot-duel/, ['dots']],
+  [/lane-guard/, ['lane']],
+  [/neon-serpent/, ['snake']],
+  [/tile-trio/, ['tiles']],
+  [/word-ladder/, ['ladder']],
+  [/four-corners-ludo/, ['ludo']],
 ]
 
 /**
